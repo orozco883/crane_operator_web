@@ -40,6 +40,11 @@
       font: inherit;
     }
 
+    button:focus-visible {
+      outline: 3px solid #176a9b;
+      outline-offset: 3px;
+    }
+
     .topbar {
       min-height: 72px;
       padding: 0 clamp(18px, 4vw, 56px);
@@ -435,6 +440,29 @@
       height: 12px;
     }
 
+    .status-message {
+      padding: 10px 11px;
+      margin: 0 0 12px;
+      color: #4b3b10;
+      background: #fff6dc;
+      border: 1px solid #f0dfad;
+      border-radius: 6px;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .status-message[data-kind="success"] {
+      color: #235d41;
+      background: #eaf4ee;
+      border-color: #c9e2d2;
+    }
+
+    .status-message[data-kind="error"] {
+      color: #78382e;
+      background: #fff0ed;
+      border-color: #efc9c1;
+    }
+
     .load-summary {
       padding: 12px;
       margin-bottom: 14px;
@@ -648,6 +676,11 @@
       opacity: 1;
       color: #545a5f;
       background: #f4f5f6;
+    }
+
+    .direction-button {
+      touch-action: none;
+      user-select: none;
     }
 
     .direction-up {
@@ -881,7 +914,7 @@
     </div>
     <div class="topbar-right">
       <span class="student-tag">Construction management learning lab</span>
-      <span class="stage-tag">STAGE 01 · VISUAL MOCKUP</span>
+      <span class="stage-tag">STAGE 02 · BASIC CONTROLS</span>
     </div>
   </header>
 
@@ -890,9 +923,9 @@
       <div>
         <p class="eyebrow">Capacity awareness · Training simulation</p>
         <h1 id="page-title">Plan the lift. Respect the radius.</h1>
-        <p class="intro-copy">A visual preview of the crane worksite, capacity chart, load stations, and operator controls.</p>
+        <p class="intro-copy">Move the crane, handle staged loads, and deliver each one to its marked target. Live capacity checks arrive in Stage 3.</p>
       </div>
-      <span class="static-pill"><span class="static-dot" aria-hidden="true"></span>Static preview · controls inactive</span>
+      <span class="static-pill"><span class="static-dot" aria-hidden="true"></span>Core controls active</span>
     </section>
 
     <section class="scorebar" aria-label="Game status preview">
@@ -903,24 +936,24 @@
             <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </span>
-        <span>Lift session preview<br><span style="color:#858c91;font-size:10px;font-weight:500">Ready for operator</span></span>
+        <span><span id="session-state">Controls active</span><br><span style="color:#858c91;font-size:10px;font-weight:500">Move the hook to begin</span></span>
       </div>
       <div class="metric">
-        <span class="metric-label">Time remaining</span>
+        <span class="metric-label">Timer · Stage 3</span>
         <span class="metric-value">02:00</span>
       </div>
       <div class="metric">
         <span class="metric-label">Score</span>
-        <span class="metric-value">000<span class="metric-unit">pts</span></span>
+        <span class="metric-value"><span id="score-value">000</span><span class="metric-unit">pts</span></span>
       </div>
-      <div class="bar-actions" aria-label="Game actions preview">
-        <button class="button button-primary" type="button" disabled>
+      <div class="bar-actions" aria-label="Game actions reserved for Stage 3">
+        <button class="button button-primary" type="button" disabled title="Round start and timer are added in Stage 3">
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7 4 9 6-9 6V4Z" fill="currentColor"/></svg>
-          Start
+          Start · Stage 3
         </button>
-        <button class="button button-secondary" type="button" disabled>
+        <button class="button button-secondary" type="button" disabled title="Restart is added in Stage 3">
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16 8a6 6 0 1 0 1 4M16 4v4h-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Restart
+          Restart · Stage 3
         </button>
       </div>
     </section>
@@ -932,12 +965,12 @@
             <h2 class="card-title" id="scene-title">Active lift zone</h2>
             <p class="card-caption">Tower crane · material staging · marked delivery areas</p>
           </div>
-          <span class="scene-label">SITE VIEW · STATIC</span>
+          <span class="scene-label">SITE VIEW · INTERACTIVE</span>
         </div>
         <div class="scene-frame">
           <svg class="scene-svg" viewBox="0 0 1200 540" role="img" aria-labelledby="site-title site-description" xmlns="http://www.w3.org/2000/svg">
-            <title id="site-title">Tower crane at a construction site with three loads and delivery targets</title>
-            <desc id="site-description">A yellow tower crane stands over a construction site. A 5,000-pound load hangs from its hook, with 8,000-pound and 12,000-pound loads staged nearby. Three marked delivery targets are visible on the ground.</desc>
+            <title id="site-title">Interactive tower crane at a construction site with three loads and delivery targets</title>
+            <desc id="site-description">Use the arrow keys or on-screen controls to move the trolley and hook. Three ground loads and their safe delivery targets are positioned within the crane's working radius.</desc>
             <defs>
               <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0" stop-color="#dce8eb"/>
@@ -984,6 +1017,7 @@
             <rect x="80" y="367" width="230" height="9" fill="#747f7e" opacity=".62"/>
 
             <!-- Crane ground shadow and base -->
+            <g transform="translate(-200 0)">
             <ellipse cx="551" cy="434" rx="131" ry="17" fill="#453e32" opacity=".21" filter="url(#soft-shadow)"/>
             <rect x="478" y="420" width="146" height="24" rx="3" fill="#343a3d"/>
             <rect x="491" y="412" width="120" height="13" fill="#edb51d"/>
@@ -1020,59 +1054,82 @@
             <path d="M966 68h9m0 0 125 45" stroke="#292d30" stroke-width="3"/>
             <path d="M1092 113h12" stroke="#202428" stroke-width="7"/>
             <path d="M585 134h507" stroke="#fff0bc" stroke-width="2" opacity=".8"/>
+            <path d="M1094 117h230v17h-230z" fill="#f1b91f" stroke="#8e6d17" stroke-width="2"/>
+            <path d="m1098 117 35 17m2-17 35 17m2-17 35 17m2-17 35 17m2-17 35 17m2-17 35 17m2-17 35 17" stroke="#8c6b16" stroke-width="2"/>
+            <path d="M1094 113 1142 86h114l68 27" fill="none" stroke="#252a2d" stroke-width="4"/>
+            <path d="M1142 86h114m-108 4v24m102-24v24" stroke="#252a2d" stroke-width="3"/>
+            <path d="M1148 89v20m24-20v20m24-20v20m24-20v20m24-20v20" stroke="#62615a" stroke-width="1.5"/>
+            <path d="M1322 113h12" stroke="#202428" stroke-width="7"/>
+            <path d="M1096 134h226" stroke="#fff0bc" stroke-width="2" opacity=".8"/>
+            </g>
 
-            <!-- Trolley and suspended 5,000 lb load -->
-            <g>
-              <rect x="782" y="107" width="50" height="36" rx="4" fill="#343a3d" stroke="#171a1d" stroke-width="2"/>
-              <circle cx="792" cy="112" r="5" fill="#1d2224"/>
-              <circle cx="822" cy="112" r="5" fill="#1d2224"/>
-              <path d="M807 143v153" stroke="#343a3d" stroke-width="3"/>
-              <path d="M801 296h12l-2 14h-8z" fill="#282d30"/>
-              <path d="M807 309c-1 9-17 8-17 16 0 7 11 8 16 2" fill="none" stroke="#282d30" stroke-width="4" stroke-linecap="round"/>
-              <path d="M788 319 773 331m48-12 15 12" stroke="#343a3d" stroke-width="2"/>
-              <path d="M772 330h66v49h-66z" fill="#d9a51e" stroke="#6c571e" stroke-width="2"/>
-              <path d="M772 342h66m-66 12h66m-48-24v49m30-49v49" stroke="#725a1a" stroke-width="2"/>
-              <path d="M781 330v-7h48v7" fill="#343a3d"/>
-              <rect x="783" y="344" width="44" height="19" rx="3" fill="#fff7df"/>
-              <text x="805" y="357" text-anchor="middle" fill="#2c2b25" font-size="10" font-weight="800" font-family="system-ui, sans-serif">5,000 lb</text>
+            <!-- Movable trolley, cable, hook, and carried load -->
+            <g id="crane-trolley" transform="translate(600 0)">
+              <rect x="-25" y="107" width="50" height="36" rx="4" fill="#343a3d" stroke="#171a1d" stroke-width="2"/>
+              <circle cx="-15" cy="112" r="5" fill="#1d2224"/>
+              <circle cx="15" cy="112" r="5" fill="#1d2224"/>
+            </g>
+            <line id="hoist-cable" x1="600" y1="143" x2="600" y2="350" stroke="#343a3d" stroke-width="3"/>
+            <g id="crane-hook" transform="translate(600 350)">
+              <path d="M-6-12h12l-2 13h-8z" fill="#282d30"/>
+              <path d="M0 0c-1 9-17 8-17 16 0 7 11 8 16 2" fill="none" stroke="#282d30" stroke-width="4" stroke-linecap="round"/>
+            </g>
+            <g id="carried-load" transform="translate(600 350)" style="display:none">
+              <path d="M-3 2-15 6m18-4 12 4" stroke="#343a3d" stroke-width="2"/>
+              <rect x="-20" y="5" width="40" height="27" fill="#d9a51e" stroke="#6c571e" stroke-width="2"/>
+              <path d="M-20 14h40m-20-9v27" stroke="#725a1a" stroke-width="2"/>
+              <rect x="-17" y="17" width="34" height="12" rx="2" fill="#fff7df"/>
+              <text id="carried-load-label" x="0" y="26" text-anchor="middle" fill="#2c2b25" font-size="7.5" font-weight="800" font-family="system-ui, sans-serif">5k</text>
             </g>
 
             <!-- Delivery target pads -->
             <g font-family="system-ui, sans-serif" text-anchor="middle">
-              <ellipse cx="141" cy="418" rx="46" ry="11" fill="#5b5140" opacity=".18"/>
-              <ellipse cx="141" cy="412" rx="42" ry="12" fill="#f5e8be" fill-opacity=".72" stroke="#886b26" stroke-width="2" stroke-dasharray="7 5"/>
-              <path d="M141 399v26m-13-13h26" stroke="#886b26" stroke-width="2"/>
-              <rect x="103" y="378" width="76" height="18" rx="4" fill="#252a2d"/>
-              <text x="141" y="390.5" fill="#fff" font-size="9" font-weight="750">TARGET A</text>
-
-              <ellipse cx="287" cy="418" rx="46" ry="11" fill="#5b5140" opacity=".18"/>
-              <ellipse cx="287" cy="412" rx="42" ry="12" fill="#f5e8be" fill-opacity=".72" stroke="#886b26" stroke-width="2" stroke-dasharray="7 5"/>
-              <path d="M287 399v26m-13-13h26" stroke="#886b26" stroke-width="2"/>
-              <rect x="249" y="378" width="76" height="18" rx="4" fill="#252a2d"/>
-              <text x="287" y="390.5" fill="#fff" font-size="9" font-weight="750">TARGET B</text>
-
-              <ellipse cx="432" cy="418" rx="46" ry="11" fill="#5b5140" opacity=".18"/>
-              <ellipse cx="432" cy="412" rx="42" ry="12" fill="#f5e8be" fill-opacity=".72" stroke="#886b26" stroke-width="2" stroke-dasharray="7 5"/>
-              <path d="M432 399v26m-13-13h26" stroke="#886b26" stroke-width="2"/>
-              <rect x="394" y="378" width="76" height="18" rx="4" fill="#252a2d"/>
-              <text x="432" y="390.5" fill="#fff" font-size="9" font-weight="750">TARGET C</text>
+              <g id="target-a" transform="translate(630 0)">
+                <ellipse cx="0" cy="418" rx="20" ry="8" fill="#5b5140" opacity=".18"/>
+                <ellipse cx="0" cy="412" rx="18" ry="8" fill="#f5e8be" fill-opacity=".72" stroke="#886b26" stroke-width="2" stroke-dasharray="5 4"/>
+                <path d="M0 403v18m-9-9H9" stroke="#886b26" stroke-width="1.5"/>
+                <rect x="-27" y="378" width="54" height="14" rx="4" fill="#252a2d"/>
+                <text x="0" y="388" fill="#fff" font-size="7.5" font-weight="750">TARGET A</text>
+              </g>
+              <g id="target-b" transform="translate(680 0)">
+                <ellipse cx="0" cy="418" rx="20" ry="8" fill="#5b5140" opacity=".18"/>
+                <ellipse cx="0" cy="412" rx="18" ry="8" fill="#f5e8be" fill-opacity=".72" stroke="#886b26" stroke-width="2" stroke-dasharray="5 4"/>
+                <path d="M0 403v18m-9-9H9" stroke="#886b26" stroke-width="1.5"/>
+                <rect x="-27" y="357" width="54" height="14" rx="4" fill="#252a2d"/>
+                <text x="0" y="367" fill="#fff" font-size="7.5" font-weight="750">TARGET B</text>
+              </g>
+              <g id="target-c" transform="translate(720 0)">
+                <ellipse cx="0" cy="418" rx="20" ry="8" fill="#5b5140" opacity=".18"/>
+                <ellipse cx="0" cy="412" rx="18" ry="8" fill="#f5e8be" fill-opacity=".72" stroke="#886b26" stroke-width="2" stroke-dasharray="5 4"/>
+                <path d="M0 403v18m-9-9H9" stroke="#886b26" stroke-width="1.5"/>
+                <rect x="-27" y="378" width="54" height="14" rx="4" fill="#252a2d"/>
+                <text x="0" y="388" fill="#fff" font-size="7.5" font-weight="750">TARGET C</text>
+              </g>
             </g>
 
             <!-- Staged loads -->
             <g font-family="system-ui, sans-serif" text-anchor="middle">
-              <path d="M887 419h86v9h-86z" fill="#44494b"/>
-              <path d="M893 393h74v26h-74z" fill="#747a7c" stroke="#41474a" stroke-width="2"/>
-              <path d="M893 402h74m-50-9v26m27-26v26" stroke="#43494c" stroke-width="2"/>
-              <rect x="904" y="397" width="52" height="15" rx="3" fill="#f4f5f3"/>
-              <text x="930" y="408" fill="#303538" font-size="8.5" font-weight="800">8,000 lb</text>
-              <text x="930" y="441" fill="#454138" font-size="9" font-weight="700">LOAD 02</text>
-
-              <path d="M1013 419h93v9h-93z" fill="#44494b"/>
-              <path d="M1018 384h83v35h-83z" fill="#b57f12" stroke="#795610" stroke-width="2"/>
-              <path d="M1018 396h83m-56-12v35m30-35v35" stroke="#765611" stroke-width="2"/>
-              <rect x="1032" y="394" width="56" height="16" rx="3" fill="#fff4d2"/>
-              <text x="1060" y="405" fill="#303538" font-size="8.5" font-weight="800">12,000 lb</text>
-              <text x="1060" y="441" fill="#454138" font-size="9" font-weight="700">LOAD 03</text>
+              <g id="load-5000" transform="translate(600 0)" role="img" aria-label="Available 5,000 pound load at 50 feet">
+                <path d="M-22 419h44v8h-44z" fill="#44494b"/>
+                <rect x="-19" y="393" width="38" height="26" fill="#d9a51e" stroke="#6c571e" stroke-width="2"/>
+                <path d="M-19 402h38m-19-9v26" stroke="#725a1a" stroke-width="2"/>
+                <rect x="-15" y="397" width="30" height="13" rx="2" fill="#fff7df"/>
+                <text x="0" y="406" fill="#303538" font-size="7.5" font-weight="800">5,000</text>
+              </g>
+              <g id="load-8000" transform="translate(650 0)" role="img" aria-label="Available 8,000 pound load at 60 feet">
+                <path d="M-22 419h44v8h-44z" fill="#44494b"/>
+                <rect x="-19" y="393" width="38" height="26" fill="#747a7c" stroke="#41474a" stroke-width="2"/>
+                <path d="M-19 402h38m-19-9v26" stroke="#43494c" stroke-width="2"/>
+                <rect x="-15" y="397" width="30" height="13" rx="2" fill="#f4f5f3"/>
+                <text x="0" y="406" fill="#303538" font-size="7.5" font-weight="800">8,000</text>
+              </g>
+              <g id="load-12000" transform="translate(690 0)" role="img" aria-label="Available 12,000 pound load at 68 feet">
+                <path d="M-22 419h44v8h-44z" fill="#44494b"/>
+                <rect x="-19" y="393" width="38" height="26" fill="#b57f12" stroke="#795610" stroke-width="2"/>
+                <path d="M-19 402h38m-19-9v26" stroke="#765611" stroke-width="2"/>
+                <rect x="-15" y="397" width="30" height="13" rx="2" fill="#fff4d2"/>
+                <text x="0" y="406" fill="#303538" font-size="7.5" font-weight="800">12,000</text>
+              </g>
             </g>
 
             <g transform="translate(30 28)">
@@ -1086,7 +1143,7 @@
           <span class="legend-item"><span class="legend-mark legend-crane" aria-hidden="true"></span>Tower crane</span>
           <span class="legend-item"><span class="legend-mark legend-load" aria-hidden="true"></span>Load / material pallet</span>
           <span class="legend-item"><span class="legend-mark legend-target" aria-hidden="true"></span>Marked delivery target</span>
-          <span class="legend-item">Hook load shown for preview only</span>
+          <span class="legend-item">Loads move with the hook</span>
         </div>
       </section>
 
@@ -1094,35 +1151,29 @@
         <section class="panel" aria-labelledby="capacity-title">
           <div class="panel-head">
             <div>
-              <h2 class="panel-title" id="capacity-title">Lift capacity</h2>
-              <p class="panel-subtitle">Example load chart · static values</p>
+              <h2 class="panel-title" id="capacity-title">Capacity reference</h2>
+                  <p class="panel-subtitle">Example load chart · Stage 3 adds live checks</p>
             </div>
-            <span class="safe-badge">
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.8 13 3.7v3.8c0 3-2.1 5.3-5 6.7-2.9-1.4-5-3.7-5-6.7V3.7l5-1.9Z" stroke="currentColor" stroke-width="1.5"/><path d="m5.5 7.8 1.6 1.6 3.5-3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              WITHIN CAPACITY
-            </span>
+            <span class="sample-tag">CHART REFERENCE</span>
           </div>
 
           <div class="load-summary">
             <div class="summary-top">
-              <span class="summary-caption">Sample operating state</span>
-              <span class="sample-tag">PREVIEW</span>
+                  <span class="summary-caption">Live operator readout</span>
+                  <span class="sample-tag">STAGE 02</span>
             </div>
             <div class="summary-values">
               <div>
                 <span class="summary-value-label">Operating radius</span>
-                <span class="summary-value">100 <span class="metric-unit">ft</span></span>
+                    <span class="summary-value"><span id="radius-value">50</span> <span class="metric-unit">ft</span></span>
               </div>
               <div>
                 <span class="summary-value-label">Current load</span>
-                <span class="summary-value">5,000 <span class="metric-unit">lb</span></span>
+                    <span class="summary-value" id="current-load-value">None</span>
               </div>
             </div>
-            <div class="capacity-meter" aria-label="Static preview uses 55.6 percent of 9,000 pound capacity">
-              <div class="meter-caption"><span>Capacity used</span><strong>55.6% · 9,000 lb limit</strong></div>
-              <div class="meter-track" aria-hidden="true"><div class="meter-fill"></div></div>
-            </div>
           </div>
+              <p class="status-message" id="status-message" role="status" aria-live="polite" data-kind="info">Lower the hook to ground level, then press Space near a load to pick it up.</p>
 
           <table class="chart-table">
             <thead>
@@ -1131,12 +1182,12 @@
             <tbody>
               <tr><td>50 ft</td><td>20,000 lb</td></tr>
               <tr><td>75 ft</td><td>13,000 lb</td></tr>
-              <tr class="current-row"><td><span class="radius-pill"><span class="current-dot" aria-hidden="true"></span>100 ft · sample</span></td><td>9,000 lb</td></tr>
+              <tr><td>100 ft</td><td>9,000 lb</td></tr>
               <tr><td>125 ft</td><td>7,000 lb</td></tr>
               <tr><td>150 ft</td><td>5,500 lb</td></tr>
             </tbody>
           </table>
-          <p class="chart-note">Between listed radii, use the capacity at the next larger chart radius.</p>
+          <p class="chart-note">Between listed radii, use the next larger chart radius. Live capacity checks and overload response are Stage 3.</p>
         </section>
 
         <section class="panel" aria-labelledby="loads-title">
@@ -1151,17 +1202,17 @@
               <tr><th scope="col">Load</th><th scope="col">Weight</th></tr>
             </thead>
             <tbody>
-              <tr><td>01 · Suspended</td><td>5,000 lb</td></tr>
-              <tr><td>02 · Staged</td><td>8,000 lb</td></tr>
-              <tr><td>03 · Staged</td><td>12,000 lb</td></tr>
+              <tr><td>01 · <span id="load-status-5000">Available</span></td><td>5,000 lb</td></tr>
+              <tr><td>02 · <span id="load-status-8000">Available</span></td><td>8,000 lb</td></tr>
+              <tr><td>03 · <span id="load-status-12000">Available</span></td><td>12,000 lb</td></tr>
             </tbody>
           </table>
-          <p class="chart-note">Three marked target areas are shown in the site view.</p>
+          <p class="chart-note">Each load is paired with a reachable target within the safe chart-radius range.</p>
         </section>
 
         <div class="disclaimer" role="note">
           <strong>Educational simulation only</strong>
-          This visual mockup is not a real crane safety tool. Never use it for real-world crane operation, lift planning, or safety decisions.
+          This is not a real crane safety tool. Stage 2 does not enforce capacity; never use it for real-world operation, lift planning, or safety decisions.
         </div>
       </aside>
     </div>
@@ -1169,20 +1220,238 @@
     <section class="controls-card" aria-labelledby="controls-title">
       <div class="control-copy">
         <h2 id="controls-title">Operator controls</h2>
-        <p>Preview of keyboard and mobile controls · inactive in this mockup</p>
+        <p>Arrow keys move the crane · Space picks up or delivers · hold a mobile button to move</p>
       </div>
-      <div class="d-pad" role="group" aria-label="Directional control button preview">
-        <button class="direction-button direction-up" type="button" disabled aria-label="Raise hook, up arrow">↑</button>
-        <button class="direction-button direction-left" type="button" disabled aria-label="Move trolley left, left arrow">←</button>
-        <button class="direction-button direction-down" type="button" disabled aria-label="Lower hook, down arrow">↓</button>
-        <button class="direction-button direction-right" type="button" disabled aria-label="Move trolley right, right arrow">→</button>
+      <div class="d-pad" role="group" aria-label="Mobile directional controls">
+        <button class="direction-button direction-up" type="button" data-direction="up" aria-label="Raise hook, up arrow">↑</button>
+        <button class="direction-button direction-left" type="button" data-direction="left" aria-label="Move trolley left, left arrow">←</button>
+        <button class="direction-button direction-down" type="button" data-direction="down" aria-label="Lower hook, down arrow">↓</button>
+        <button class="direction-button direction-right" type="button" data-direction="right" aria-label="Move trolley right, right arrow">→</button>
       </div>
-      <button class="action-key" type="button" disabled aria-label="Pick up or release load with spacebar">
+      <button class="action-key" id="action-button" type="button" aria-label="Pick up or release load with spacebar">
         Pick up / Release&nbsp; <kbd>SPACE</kbd>
       </button>
     </section>
 
-    <p class="footer-note">Stage 1 mockup · Static sample values · No gameplay or extra features implemented</p>
+    <p class="footer-note">Stage 2 · Core controls and load interaction · Timer, capacity checks, and extra features are not active yet</p>
   </main>
+  <script>
+    (() => {
+      const MIN_RADIUS = 50;
+      const MAX_RADIUS = 150;
+      const MIN_HEIGHT = 0;
+      const MAX_HEIGHT = 30;
+      const FEET_TO_PIXELS = 5;
+      const SCENE_X_ORIGIN = 600;
+      const GROUND_HOOK_Y = 390;
+      const HOOK_PIXELS_PER_FOOT = 5;
+      const TROLLEY_Y = 0;
+      const INITIAL_RADIUS = 50;
+      const INITIAL_HEIGHT = 8;
+      const REPEAT_INTERVAL_MS = 140;
+
+      const loads = [
+        { id: "5000", weight: 5000, pickupRadius: 50, targetRadius: 56, target: "A", available: true, delivered: false },
+        { id: "8000", weight: 8000, pickupRadius: 60, targetRadius: 66, target: "B", available: true, delivered: false },
+        { id: "12000", weight: 12000, pickupRadius: 68, targetRadius: 74, target: "C", available: true, delivered: false }
+      ];
+
+      const elements = {
+        trolley: document.getElementById("crane-trolley"),
+        cable: document.getElementById("hoist-cable"),
+        hook: document.getElementById("crane-hook"),
+        carriedLoad: document.getElementById("carried-load"),
+        carriedLoadLabel: document.getElementById("carried-load-label"),
+        radiusValue: document.getElementById("radius-value"),
+        currentLoadValue: document.getElementById("current-load-value"),
+        scoreValue: document.getElementById("score-value"),
+        status: document.getElementById("status-message"),
+        sessionState: document.getElementById("session-state"),
+        actionButton: document.getElementById("action-button")
+      };
+
+      const loadElements = new Map(
+        loads.map((load) => [
+          load.id,
+          {
+            group: document.getElementById(`load-${load.id}`),
+            status: document.getElementById(`load-status-${load.id}`)
+          }
+        ])
+      );
+
+      let radius = INITIAL_RADIUS;
+      let hookHeight = INITIAL_HEIGHT;
+      let carriedLoad = null;
+      let score = 0;
+
+      function sceneX(feet) {
+        return SCENE_X_ORIGIN + (feet - MIN_RADIUS) * FEET_TO_PIXELS;
+      }
+
+      function hookY() {
+        return GROUND_HOOK_Y - hookHeight * HOOK_PIXELS_PER_FOOT;
+      }
+
+      function setStatus(message, kind) {
+        elements.status.textContent = message;
+        elements.status.dataset.kind = kind || "info";
+      }
+
+      function render() {
+        const x = sceneX(radius);
+        const y = hookY();
+
+        elements.trolley.setAttribute("transform", `translate(${x} ${TROLLEY_Y})`);
+        elements.cable.setAttribute("x1", String(x));
+        elements.cable.setAttribute("x2", String(x));
+        elements.cable.setAttribute("y2", String(y - 12));
+        elements.hook.setAttribute("transform", `translate(${x} ${y})`);
+        elements.radiusValue.textContent = String(radius);
+        elements.currentLoadValue.textContent = carriedLoad ? `${carriedLoad.weight.toLocaleString()} lb` : "None";
+        elements.scoreValue.textContent = String(score).padStart(3, "0");
+        elements.actionButton.setAttribute(
+          "aria-label",
+          carriedLoad ? "Release carried load with spacebar" : "Pick up a nearby load with spacebar"
+        );
+
+        for (const load of loads) {
+          const item = loadElements.get(load.id);
+          if (load.available && !load.delivered && load !== carriedLoad) {
+            item.group.setAttribute("transform", `translate(${sceneX(load.pickupRadius)} 0)`);
+            item.group.style.display = "";
+            item.status.textContent = "Available";
+          } else if (load === carriedLoad) {
+            item.group.style.display = "none";
+            item.status.textContent = "On hook";
+          } else {
+            item.group.style.display = "none";
+            item.status.textContent = "Delivered";
+          }
+        }
+
+        if (carriedLoad) {
+          elements.carriedLoad.style.display = "";
+          elements.carriedLoad.setAttribute("transform", `translate(${x} ${y})`);
+          elements.carriedLoadLabel.textContent = `${carriedLoad.weight / 1000}k`;
+        } else {
+          elements.carriedLoad.style.display = "none";
+        }
+      }
+
+      function move(direction) {
+        const previousRadius = radius;
+        const previousHeight = hookHeight;
+
+        if (direction === "left") radius = Math.max(MIN_RADIUS, radius - 1);
+        if (direction === "right") radius = Math.min(MAX_RADIUS, radius + 1);
+        if (direction === "up") hookHeight = Math.min(MAX_HEIGHT, hookHeight + 1);
+        if (direction === "down") hookHeight = Math.max(MIN_HEIGHT, hookHeight - 1);
+
+        render();
+        if (radius !== previousRadius || hookHeight !== previousHeight) {
+          setStatus(`Operating radius ${radius} ft · hook height ${hookHeight} ft.`, "info");
+        } else if (radius === MIN_RADIUS || radius === MAX_RADIUS) {
+          setStatus(`Operating radius limit reached: ${radius} ft.`, "info");
+        } else {
+          setStatus(`Hook height limit reached: ${hookHeight} ft.`, "info");
+        }
+      }
+
+      function distanceTo(feet, height) {
+        return Math.hypot(radius - feet, hookHeight - height);
+      }
+
+      function handleAction() {
+        if (!carriedLoad) {
+          const nearbyLoads = loads
+            .filter((load) => load.available && !load.delivered)
+            .map((load) => ({ load, distance: distanceTo(load.pickupRadius, 0) }))
+            .filter(({ distance }) => distance <= 5 && hookHeight <= 1)
+            .sort((a, b) => a.distance - b.distance);
+
+          if (nearbyLoads.length === 0) {
+            if (hookHeight > 1) {
+              setStatus("Lower the hook to within 1 ft of ground level before picking up a load.", "error");
+            } else {
+              setStatus("No available load is within 5 ft of the hook. Move closer and try again.", "error");
+            }
+            return;
+          }
+
+          carriedLoad = nearbyLoads[0].load;
+          carriedLoad.available = false;
+          render();
+          setStatus(`${carriedLoad.weight.toLocaleString()} lb load picked up. Move to Target ${carriedLoad.target} and lower the hook to deliver it.`, "success");
+          return;
+        }
+
+        const distance = distanceTo(carriedLoad.targetRadius, 0);
+        if (distance > 5 || hookHeight > 1) {
+          if (hookHeight > 1) {
+            setStatus("Lower the hook to within 1 ft of ground level before releasing the load.", "error");
+          } else {
+            setStatus(`Move within 5 ft of Target ${carriedLoad.target} before releasing the load.`, "error");
+          }
+          return;
+        }
+
+        const deliveredLoad = carriedLoad;
+        deliveredLoad.delivered = true;
+        carriedLoad = null;
+        score += 100;
+        render();
+        setStatus(`${deliveredLoad.weight.toLocaleString()} lb load delivered to Target ${deliveredLoad.target}. +100 points.`, "success");
+      }
+
+      document.addEventListener("keydown", (event) => {
+        const directions = {
+          ArrowLeft: "left",
+          ArrowRight: "right",
+          ArrowUp: "up",
+          ArrowDown: "down"
+        };
+        const direction = directions[event.key];
+
+        if (direction) {
+          event.preventDefault();
+          move(direction);
+        } else if (event.code === "Space") {
+          event.preventDefault();
+          if (!event.repeat) handleAction();
+        }
+      });
+
+      elements.actionButton.addEventListener("click", handleAction);
+
+      document.querySelectorAll("[data-direction]").forEach((button) => {
+        let repeatTimer = null;
+
+        function stopRepeating() {
+          if (repeatTimer !== null) {
+            window.clearInterval(repeatTimer);
+            repeatTimer = null;
+          }
+        }
+
+        button.addEventListener("pointerdown", (event) => {
+          event.preventDefault();
+          if (button.setPointerCapture) button.setPointerCapture(event.pointerId);
+          move(button.dataset.direction);
+          stopRepeating();
+          repeatTimer = window.setInterval(() => move(button.dataset.direction), REPEAT_INTERVAL_MS);
+        });
+
+        button.addEventListener("pointerup", stopRepeating);
+        button.addEventListener("pointercancel", stopRepeating);
+        button.addEventListener("lostpointercapture", stopRepeating);
+        button.addEventListener("click", (event) => {
+          if (event.detail === 0) move(button.dataset.direction);
+        });
+      });
+
+      render();
+    })();
+  </script>
 </body>
 </html>

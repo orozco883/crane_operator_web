@@ -19,3 +19,8 @@
 - **Asked:** Read `spec.md` and build only Stage 1: a responsive visual mockup with a tower crane, construction site, loads, targets, capacity chart, timer, score, and control buttons. Use a professional construction theme and SVG or Canvas artwork. Do not implement gameplay or the two extra features; explain how to open and test the mockup; update this log.
 - **Changed:** Created `index.html` with an inline-SVG construction scene, responsive static interface, capacity chart, sample status, disclaimer, and visibly inactive controls. No gameplay or extra-feature logic was added.
 - **Worked:** Yes. Opened the page in a browser and checked the desktop and mobile layouts; at 390 px wide the page has no horizontal overflow.
+
+## 2026-12-01
+- **Asked:** Read `spec.md` and implement Stage 2 controls, pickup/delivery, and scoring while preserving the mockup, making all targets safely reachable, testing the functionality, and updating this log. The request also mentioned Stage 3 capacity, timer, tip-over, and restart behavior; scope was clarified and I was asked to proceed with Stage 2 only.
+- **Changed:** Made arrow keys, mobile directional controls, and the pickup/release action functional; added proximity validation, status messages, live radius/load display, delivery scoring, and load-state updates. Positioned all three pickup/target pairs within the safe chart-radius range. Did not add capacity enforcement, timer, tip-over, restart, difficulty levels, or lift history.
+- **Worked:** Yes. Browser tests verified invalid actions, delivery and +100 scoring for all three loads, mobile tap/hold movement, movement bounds, and no horizontal overflow at 390 px.
