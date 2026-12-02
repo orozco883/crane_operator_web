@@ -14,7 +14,7 @@ Teach construction management students about crane capacity and safe lifting thr
 ## Basic Gameplay
 - Show a side-view construction site with a crane, three loads, and marked delivery targets. Each load has its own pickup location and target.
 - The three loads weigh 5,000 lb, 8,000 lb, and 12,000 lb. All are available from the start; the player may deliver them in any order and may carry only one at a time.
-- Start the 120-second countdown when the player presses Start.
+- Start the selected difficulty's countdown when the player presses Start. Medium is the default at 120 seconds.
 - Award 100 points for each load successfully delivered. There is no penalty for an invalid pickup or release attempt.
 - End the game when the timer reaches zero or the crane tips over. After game over, disable crane controls and load actions. Show a Restart button that starts a new game with the timer, score, load positions, and carried load reset.
 
@@ -23,8 +23,8 @@ Teach construction management students about crane capacity and safe lifting thr
 - Each movement step changes the corresponding game-world position by 1 ft. Movement is clamped to the 50–150 ft operating-radius range and a 0–30 ft hook-height range.
 - On mobile, provide on-screen directional buttons and a pickup/release button. Holding a directional button repeats movement at the same step size as the keyboard.
 - The spacebar attempts to pick up a load when the hook is not carrying one, or release the carried load when it is.
-- A pickup is valid when the hook is within 5 ft of an available load and within 1 ft of ground level. If more than one load is in range, pick up the nearest.
-- A delivery is valid when the hook is within 5 ft of the carried load's marked target and within 1 ft of ground level. A valid delivery removes the load and awards 100 points.
+- A pickup is valid when the hook is within the selected difficulty's tolerance of an available load and within 1 ft of ground level. If more than one load is in range, pick up the nearest.
+- A delivery is valid when the hook is within the selected difficulty's tolerance of the carried load's marked target and within 1 ft of ground level. A valid delivery removes the load and awards 100 points.
 - Invalid pickup and release attempts show a visible status message and leave the game state unchanged. An invalid release does not drop the load.
 - Display the timer, score, current load and weight, operating radius, capacity chart, safety warnings, and clear game-over state.
 - Provide visible keyboard focus and communicate safety status with text or icons as well as color.
@@ -50,12 +50,15 @@ Warn at or above 90%. Tip over only when the load percentage is above 100%; exac
 Implement each feature only after the basic game has passed the validation cases below. Keep these features in separate build stages; do not combine them into the basic-game implementation.
 
 ### Difficulty Levels
-Offer Easy, Medium, and Hard. Difficulty changes only the pickup and delivery proximity tolerance:
-- Easy: 10 ft.
-- Medium: 5 ft.
-- Hard: 2 ft.
+Offer Easy, Medium, and Hard. Difficulty sets the round duration and pickup/delivery proximity tolerance:
 
-Use Medium as the default. Difficulty does not change load weights, the capacity chart, or the safety thresholds.
+| Difficulty | Round duration | Pickup/delivery tolerance |
+|---|---:|---:|
+| Easy | 180 seconds | 10 ft |
+| Medium (default) | 120 seconds | 5 ft |
+| Hard | 60 seconds | 2 ft |
+
+The difficulty selector cannot change during an active round. The selected difficulty does not change load weights, the capacity chart, or the safety thresholds.
 
 ### Lift History
 Show a history for the current game only. Record each successfully delivered load as successful. Record a failed lift if the game ends by tip-over or timeout while a load is being carried. Invalid pickup/release attempts do not create history entries. Clear the history whenever Restart starts a new game.
@@ -88,6 +91,27 @@ Executed the cases against the app's live capacity calculator in the browser. At
 
 Integration check: the playable 12,000 lb load displayed a warning at 74 ft (92.31%) and tipped the crane over at 76 ft (133.33%). The exact 10,000 lb validation weight is not one of the playable loads, so that row was tested directly with the same capacity calculator used by gameplay.
 
+### Stage 4 Results
+
+Browser tests confirmed the selected duration, timeout, restart behavior, and proximity boundaries. The selector is disabled during an active round. Easy accepted pickup and delivery at exactly 10 ft; Medium accepted at 5 ft and rejected at 6 ft; Hard accepted at 2 ft and rejected at larger distances.
+
+| Difficulty | Expected duration / actual | Expected tolerance / actual | Timeout and Restart | Result |
+|---|---|---|---|---|
+| Easy | 180 sec / 180 sec (03:00) | 10 ft / 10 ft | Timed out at 180 sec; Restart restored 03:00 | Pass |
+| Medium | 120 sec / 120 sec (02:00) | 5 ft / 5 ft | Timed out at 120 sec; Restart restored 02:00 | Pass |
+| Hard | 60 sec / 60 sec (01:00) | 2 ft / 2 ft | Timed out at 60 sec; Restart restored 01:00 | Pass |
+
+Capacity regression cases were rerun after adding difficulty selection. Results were identical at every difficulty:
+
+| Radius | Load | Actual capacity | Actual percentage | Warning | Tip-over | Result |
+|---:|---:|---:|---:|---|---|---|
+| 100 ft | 8,100 lb | 9,000 lb | 90.00% | Yes | No | Pass |
+| 74 ft | 11,700 lb | 13,000 lb | 90.00% | Yes | No | Pass |
+| 75 ft | 13,000 lb | 13,000 lb | 100.00% | Yes | No | Pass |
+| 76 ft | 10,000 lb | 9,000 lb | 111.11% | Yes | Yes | Pass |
+
+The mobile layout was also checked at 390 px with no horizontal overflow. Lift history remains deferred to Stage 5.
+
 ## Out of Scope
 - Real-world crane certification.
 - Advanced crane physics.
@@ -111,9 +135,9 @@ Implement the chart calculation, warning and tip-over behavior, countdown, game-
 **Test after this stage:** Run every hand-calculated validation case above; verify capacity is rechecked as radius changes while carrying a load; verify the timer starts on Start, game controls stop at timeout or tip-over, and Restart resets the basic game. Confirm the full basic game passes these checks before proceeding.
 
 ### 4. Difficulty Levels
-Add Easy, Medium, and Hard proximity tolerances as specified, without changing capacity or safety rules.
+Add Easy, Medium, and Hard round durations and proximity tolerances as specified, without changing capacity or safety rules.
 
-**Test after this stage:** Verify the same pickup and delivery position is rejected or accepted according to each level's tolerance; confirm Medium matches the basic game's 5-ft behavior and all capacity validation cases still pass.
+**Test after this stage:** Verify each level's round duration and pickup/delivery tolerance; confirm Medium matches the basic game's 120-second and 5-ft behavior and all capacity validation cases still pass.
 
 ### 5. Lift History
 Add current-game records for successful and failed lifts as specified.

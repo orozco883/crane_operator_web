@@ -177,7 +177,7 @@
 
     .scorebar {
       display: grid;
-      grid-template-columns: minmax(160px, 1fr) repeat(2, minmax(130px, 190px)) auto;
+      grid-template-columns: minmax(160px, 1fr) repeat(3, minmax(110px, 150px)) auto;
       align-items: center;
       gap: 12px;
       padding: 14px 16px;
@@ -217,6 +217,30 @@
       min-height: 44px;
       padding-left: 15px;
       border-left: 1px solid var(--line);
+    }
+
+    .difficulty-select {
+      width: 100%;
+      min-height: 32px;
+      padding: 4px 8px;
+      margin-top: 2px;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid #d7dadd;
+      border-radius: 5px;
+      font: inherit;
+      font-size: 11px;
+    }
+
+    .difficulty-select:focus-visible {
+      outline: 3px solid #176a9b;
+      outline-offset: 3px;
+    }
+
+    .difficulty-select:disabled {
+      color: #62696f;
+      background: #f4f5f6;
+      opacity: 1;
     }
 
     .metric-label {
@@ -809,7 +833,7 @@
       }
 
       .scorebar {
-        grid-template-columns: minmax(125px, 1fr) repeat(2, minmax(105px, 145px)) auto;
+        grid-template-columns: minmax(125px, 1fr) repeat(3, minmax(85px, 125px)) auto;
       }
 
       .controls-card {
@@ -837,7 +861,7 @@
       }
 
       .scorebar {
-        grid-template-columns: minmax(130px, 1fr) repeat(2, minmax(100px, 135px)) auto;
+        grid-template-columns: minmax(130px, 1fr) repeat(3, minmax(80px, 115px)) auto;
         gap: 8px;
       }
 
@@ -892,6 +916,10 @@
       }
 
       .round-label {
+        grid-column: 1 / -1;
+      }
+
+      .difficulty-metric {
         grid-column: 1 / -1;
       }
 
@@ -992,7 +1020,7 @@
     </div>
     <div class="topbar-right">
       <span class="student-tag">Construction management learning lab</span>
-      <span class="stage-tag">STAGE 03 · CORE GAME</span>
+      <span class="stage-tag">STAGE 04 · DIFFICULTY</span>
     </div>
   </header>
 
@@ -1003,7 +1031,7 @@
         <h1 id="page-title">Plan the lift. Respect the radius.</h1>
         <p class="intro-copy">Move the crane, monitor load capacity, and deliver each staged load to its marked target.</p>
       </div>
-      <span class="static-pill"><span class="static-dot" aria-hidden="true"></span>120-second lift round</span>
+      <span class="static-pill"><span class="static-dot" aria-hidden="true"></span><span id="round-summary">Medium · 02:00 round</span></span>
     </section>
 
     <section class="scorebar" aria-label="Game status preview">
@@ -1015,6 +1043,14 @@
           </svg>
         </span>
         <span><span id="session-state">Ready to start</span><br><span id="session-hint" style="color:#858c91;font-size:10px;font-weight:500">Start the 120-second lift round</span></span>
+      </div>
+      <div class="metric difficulty-metric">
+        <label class="metric-label" for="difficulty-select">Difficulty</label>
+        <select class="difficulty-select" id="difficulty-select">
+          <option value="easy">Easy · 03:00 · 10 ft</option>
+          <option value="medium" selected>Medium · 02:00 · 5 ft</option>
+          <option value="hard">Hard · 01:00 · 2 ft</option>
+        </select>
       </div>
       <div class="metric">
         <span class="metric-label">Time remaining</span>
@@ -1331,7 +1367,7 @@
       </button>
     </section>
 
-    <p class="footer-note">Stage 3 · Core game and capacity checks · Difficulty levels and lift history are not active yet</p>
+    <p class="footer-note">Stage 4 · Difficulty levels · Capacity rules stay the same · Lift history is not active yet</p>
   </main>
   <script>
     const LOAD_CHART = Object.freeze([
@@ -1369,7 +1405,11 @@
       const TROLLEY_Y = 0;
       const INITIAL_RADIUS = 50;
       const INITIAL_HEIGHT = 8;
-      const ROUND_SECONDS = 120;
+      const DIFFICULTIES = {
+        easy: { label: "Easy", seconds: 180, tolerance: 10 },
+        medium: { label: "Medium", seconds: 120, tolerance: 5 },
+        hard: { label: "Hard", seconds: 60, tolerance: 2 }
+      };
       const REPEAT_INTERVAL_MS = 140;
 
       const loads = [
@@ -1397,6 +1437,8 @@
         status: document.getElementById("status-message"),
         sessionState: document.getElementById("session-state"),
         sessionHint: document.getElementById("session-hint"),
+        roundSummary: document.getElementById("round-summary"),
+        difficultySelect: document.getElementById("difficulty-select"),
         actionButton: document.getElementById("action-button"),
         startButton: document.getElementById("start-button"),
         restartButton: document.getElementById("restart-button"),
@@ -1422,7 +1464,8 @@
       let hookHeight = INITIAL_HEIGHT;
       let carriedLoad = null;
       let score = 0;
-      let secondsRemaining = ROUND_SECONDS;
+      let difficultyKey = elements.difficultySelect.value;
+      let secondsRemaining = DIFFICULTIES[difficultyKey].seconds;
       let gameActive = false;
       let gameOver = false;
       let timerInterval = null;
@@ -1499,6 +1542,7 @@
         elements.currentLoadValue.textContent = carriedLoad ? `${carriedLoad.weight.toLocaleString()} lb` : "None";
         elements.scoreValue.textContent = String(score).padStart(3, "0");
         elements.timerValue.textContent = formatTime(secondsRemaining);
+        elements.roundSummary.textContent = `${DIFFICULTIES[difficultyKey].label} · ${formatTime(DIFFICULTIES[difficultyKey].seconds)} round`;
         elements.actionButton.setAttribute(
           "aria-label",
           carriedLoad ? "Release carried load with spacebar" : "Pick up a nearby load with spacebar"
@@ -1506,6 +1550,7 @@
         elements.actionButton.disabled = !gameActive;
         elements.startButton.disabled = gameActive || gameOver;
         elements.restartButton.disabled = false;
+        elements.difficultySelect.disabled = gameActive;
         for (const button of directionButtons) {
           button.disabled = !gameActive;
         }
@@ -1604,6 +1649,7 @@
       }
 
       function handleAction() {
+        const tolerance = DIFFICULTIES[difficultyKey].tolerance;
         if (!gameActive) {
           setStatus(gameOver ? "Round over. Press Restart to play again." : "Press Start to begin the round.", "info");
           return;
@@ -1613,14 +1659,14 @@
           const nearbyLoads = loads
             .filter((load) => load.available && !load.delivered)
             .map((load) => ({ load, distance: distanceTo(load.pickupRadius, 0) }))
-            .filter(({ distance }) => distance <= 5 && hookHeight <= 1)
+            .filter(({ distance }) => distance <= tolerance && hookHeight <= 1)
             .sort((a, b) => a.distance - b.distance);
 
           if (nearbyLoads.length === 0) {
             if (hookHeight > 1) {
               setStatus("Lower the hook to within 1 ft of ground level before picking up a load.", "error");
             } else {
-              setStatus("No available load is within 5 ft of the hook. Move closer and try again.", "error");
+              setStatus(`No available load is within ${tolerance} ft of the hook. Move closer and try again.`, "error");
             }
             return;
           }
@@ -1636,11 +1682,11 @@
         }
 
         const distance = distanceTo(carriedLoad.targetRadius, 0);
-        if (distance > 5 || hookHeight > 1) {
+        if (distance > tolerance || hookHeight > 1) {
           if (hookHeight > 1) {
             setStatus("Lower the hook to within 1 ft of ground level before releasing the load.", "error");
           } else {
-            setStatus(`Move within 5 ft of Target ${carriedLoad.target} before releasing the load.`, "error");
+            setStatus(`Move within ${tolerance} ft of Target ${carriedLoad.target} before releasing the load.`, "error");
           }
           return;
         }
@@ -1657,9 +1703,9 @@
         if (gameActive || gameOver) return;
         gameActive = true;
         elements.sessionState.textContent = "In progress";
-        elements.sessionHint.textContent = "Deliver each load before time runs out";
+        elements.sessionHint.textContent = `Deliver each load before the ${DIFFICULTIES[difficultyKey].label.toLowerCase()} round ends`;
         render();
-        setStatus("Round started. Deliver loads to their marked targets.", "info");
+        setStatus(`${DIFFICULTIES[difficultyKey].label} round started. Deliver loads to their marked targets.`, "info");
         timerInterval = window.setInterval(() => {
           secondsRemaining = Math.max(0, secondsRemaining - 1);
           render();
@@ -1679,7 +1725,7 @@
         hookHeight = INITIAL_HEIGHT;
         carriedLoad = null;
         score = 0;
-        secondsRemaining = ROUND_SECONDS;
+        secondsRemaining = DIFFICULTIES[difficultyKey].seconds;
         gameActive = false;
         gameOver = false;
         for (const load of loads) {
@@ -1689,9 +1735,23 @@
         document.body.classList.remove("game-is-tipped");
         elements.overlay.hidden = true;
         elements.sessionState.textContent = "Ready to start";
-        elements.sessionHint.textContent = "Start the 120-second lift round";
+        elements.sessionHint.textContent = `Start the ${DIFFICULTIES[difficultyKey].label} ${DIFFICULTIES[difficultyKey].seconds}-second lift round`;
         render();
-        setStatus("New round ready. Press Start to begin.", "info");
+        setStatus(`New ${DIFFICULTIES[difficultyKey].label} round ready. Press Start to begin.`, "info");
+      }
+
+      function changeDifficulty() {
+        if (gameActive) return;
+        difficultyKey = elements.difficultySelect.value;
+        secondsRemaining = DIFFICULTIES[difficultyKey].seconds;
+        if (!gameOver) {
+          elements.sessionHint.textContent = `Start the ${DIFFICULTIES[difficultyKey].label} ${secondsRemaining}-second lift round`;
+        }
+        render();
+        setStatus(
+          `${DIFFICULTIES[difficultyKey].label} selected: ${secondsRemaining} seconds and ${DIFFICULTIES[difficultyKey].tolerance} ft pickup/delivery tolerance. Capacity rules are unchanged.`,
+          "info"
+        );
       }
 
       function stopAllRepeats() {
@@ -1721,6 +1781,7 @@
 
       elements.startButton.addEventListener("click", startGame);
       elements.restartButton.addEventListener("click", restartGame);
+      elements.difficultySelect.addEventListener("change", changeDifficulty);
       elements.actionButton.addEventListener("click", handleAction);
 
       directionButtons.forEach((button) => {
@@ -1753,7 +1814,7 @@
       });
 
       elements.sessionState.textContent = "Ready to start";
-      elements.sessionHint.textContent = "Start the 120-second lift round";
+      elements.sessionHint.textContent = `Start the ${DIFFICULTIES[difficultyKey].label} ${secondsRemaining}-second lift round`;
       render();
     })();
   </script>

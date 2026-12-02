@@ -29,3 +29,8 @@
 - **Asked:** Read `spec.md` and implement Stage 3 capacity checks and warnings, tip-over animation, 120-second timer, game-over, Start and Restart. Run all validation cases, add actual results to `spec.md`, retest controls and deliveries, explain manual overload testing, and defer difficulty levels and lift history.
 - **Changed:** Added conservative live capacity calculations, threshold warnings, crane tip-over and game-over, timer, and Start/Restart behavior to `index.html`. Added actual-versus-expected validation results to `spec.md`. Did not implement difficulty levels or lift history.
 - **Worked:** Yes. All four calculation cases passed in the browser; integrated overload, warning, timer expiry, restart, keyboard deliveries, and mobile controls were also exercised.
+
+## 2026-12-01
+- **Asked:** Read `spec.md` and build only Stage 4 difficulty levels. Add Easy (180 seconds), Medium (120 seconds), and Hard (60 seconds), keep capacity rules unchanged, rerun all four validation cases, test each difficulty, record results in `spec.md`, and defer lift history.
+- **Changed:** Added an accessible difficulty selector with the specified round durations and Stage 4 proximity tolerances, kept capacity calculations unchanged, and locked difficulty during active rounds in `index.html`. Updated the difficulty requirements and recorded timer, proximity, capacity regression, and mobile layout results in `spec.md`. Lift history remains unimplemented.
+- **Worked:** Yes. Each timer expired at the specified duration and Restart restored it; proximity boundaries passed for all levels; all four capacity validation cases passed unchanged.
