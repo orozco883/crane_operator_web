@@ -34,3 +34,8 @@
 - **Asked:** Read `spec.md` and build only Stage 4 difficulty levels. Add Easy (180 seconds), Medium (120 seconds), and Hard (60 seconds), keep capacity rules unchanged, rerun all four validation cases, test each difficulty, record results in `spec.md`, and defer lift history.
 - **Changed:** Added an accessible difficulty selector with the specified round durations and Stage 4 proximity tolerances, kept capacity calculations unchanged, and locked difficulty during active rounds in `index.html`. Updated the difficulty requirements and recorded timer, proximity, capacity regression, and mobile layout results in `spec.md`. Lift history remains unimplemented.
 - **Worked:** Yes. Each timer expired at the specified duration and Restart restored it; proximity boundaries passed for all levels; all four capacity validation cases passed unchanged.
+
+## 2026-12-01
+- **Asked:** Read `spec.md` and build only Stage 5: add current-game lift history for successful and failed lifts with weight, operating radius, capacity percentage, and outcome; reset it for a new game; preserve the design and functionality; retest validation, difficulty, scoring, timer, and restart; record actual results; and remove temporary stage labels.
+- **Changed:** Added the responsive lift-history table and event-time records to `index.html`; clears the table on Restart, which begins a new game. Removed temporary stage labels. Updated `spec.md` with Stage 5 requirements and actual history, timer, difficulty, scoring, restart, and capacity validation results.
+- **Worked:** Yes. Successful deliveries, tip-over and timeout failures, invalid actions, and history reset behaved as specified. Difficulty timers, scoring, restart, all four capacity cases, and responsive layout checks passed.

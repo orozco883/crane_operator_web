@@ -61,7 +61,7 @@ Offer Easy, Medium, and Hard. Difficulty sets the round duration and pickup/deli
 The difficulty selector cannot change during an active round. The selected difficulty does not change load weights, the capacity chart, or the safety thresholds.
 
 ### Lift History
-Show a history for the current game only. Record each successfully delivered load as successful. Record a failed lift if the game ends by tip-over or timeout while a load is being carried. Invalid pickup/release attempts do not create history entries. Clear the history whenever Restart starts a new game.
+Show a history for the current game only. Record each successfully delivered load as successful, including its weight, operating radius, and capacity percentage at delivery. Record a failed lift if the game ends by tip-over or timeout while a load is being carried, including its weight, operating radius, and capacity percentage when the game ends. Invalid pickup/release attempts do not create history entries. Clear the history whenever Restart starts a new game.
 
 ## Look and Feel
 - Use a construction theme with yellow, black, and gray colors.
@@ -110,7 +110,34 @@ Capacity regression cases were rerun after adding difficulty selection. Results 
 | 75 ft | 13,000 lb | 13,000 lb | 100.00% | Yes | No | Pass |
 | 76 ft | 10,000 lb | 9,000 lb | 111.11% | Yes | Yes | Pass |
 
-The mobile layout was also checked at 390 px with no horizontal overflow. Lift history remains deferred to Stage 5.
+The mobile layout was also checked at 390 px with no horizontal overflow. Lift history was not part of Stage 4 and is covered by the Stage 5 results below.
+
+### Stage 5 Results
+
+Browser tests confirmed successful and failed lifts are recorded with the weight, operating radius, capacity percentage, and outcome captured at delivery or game end. Invalid pickup and release attempts created no entries. Restart cleared the history and reset the score, timer, load positions, and carried load.
+
+| Test | Actual result | Outcome |
+|---|---|---|
+| Successful 5,000 lb delivery | 51 ft · 38.46% · Successful | Pass |
+| Successful 8,000 lb delivery | 61 ft · 61.54% · Successful | Pass |
+| Successful 12,000 lb delivery | 69 ft · 92.31% · Successful | Pass |
+| Deliver all three loads | Three history rows; score 300 | Pass |
+| Tip-over while carrying 12,000 lb | 76 ft · 133.33% · Failed | Pass |
+| Hard timeout while carrying 8,000 lb | 60 ft · 61.54% · Failed | Pass |
+| Timeout without a carried load | No history entry | Pass |
+| Restart after completed or failed lifts | History cleared; selected timer and score reset | Pass |
+| Invalid pickup/release | No history entry; carried load unchanged on invalid release | Pass |
+
+The Easy, Medium, and Hard timers and restart behavior were retested at 180, 120, and 60 seconds respectively. All four hand-calculated capacity cases were rerun and passed unchanged:
+
+| Radius | Load | Actual capacity | Actual percentage | Warning | Tip-over | Result |
+|---:|---:|---:|---:|---|---|---|
+| 100 ft | 8,100 lb | 9,000 lb | 90.00% | Yes | No | Pass |
+| 74 ft | 11,700 lb | 13,000 lb | 90.00% | Yes | No | Pass |
+| 75 ft | 13,000 lb | 13,000 lb | 100.00% | Yes | No | Pass |
+| 76 ft | 10,000 lb | 9,000 lb | 111.11% | Yes | Yes | Pass |
+
+No page errors or horizontal overflow occurred at 320, 390, or 1440 px. Temporary stage labels were removed from the interface.
 
 ## Out of Scope
 - Real-world crane certification.
@@ -140,6 +167,6 @@ Add Easy, Medium, and Hard round durations and proximity tolerances as specified
 **Test after this stage:** Verify each level's round duration and pickup/delivery tolerance; confirm Medium matches the basic game's 120-second and 5-ft behavior and all capacity validation cases still pass.
 
 ### 5. Lift History
-Add current-game records for successful and failed lifts as specified.
+Add current-game records for successful and failed lifts, including weight, operating radius, capacity percentage, and outcome; reset them on Restart.
 
-**Test after this stage:** Verify successful deliveries are recorded once, tip-over or timeout while carrying records a failed lift, invalid actions do not create entries, and Restart clears the history.
+**Test after this stage:** Verify successful deliveries are recorded once with delivery-time values; tip-over or timeout while carrying records a failed lift with game-end values; invalid actions do not create entries; and Restart clears the history while resetting the game.

@@ -699,6 +699,19 @@
       line-height: 1.45;
     }
 
+    .history-table-wrap {
+      overflow-x: auto;
+    }
+
+    .history-table {
+      min-width: 290px;
+    }
+
+    .history-empty {
+      color: #777f84;
+      text-align: center !important;
+    }
+
     .disclaimer {
       padding: 12px;
       color: #59491d;
@@ -820,13 +833,6 @@
       font-weight: 800;
     }
 
-    .footer-note {
-      margin: 14px 2px 0;
-      color: #858c91;
-      font-size: 10px;
-      text-align: right;
-    }
-
     @media (max-width: 1050px) {
       .work-area {
         grid-template-columns: minmax(0, 1fr) 285px;
@@ -848,11 +854,11 @@
       }
 
       .work-area {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
 
       .side-column {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         align-items: start;
       }
 
@@ -955,7 +961,7 @@
       }
 
       .side-column {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
 
       .disclaimer {
@@ -983,9 +989,6 @@
         padding: 0 8px;
       }
 
-      .footer-note {
-        text-align: left;
-      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1020,7 +1023,7 @@
     </div>
     <div class="topbar-right">
       <span class="student-tag">Construction management learning lab</span>
-      <span class="stage-tag">STAGE 04 · DIFFICULTY</span>
+      <span class="stage-tag">EDUCATIONAL SIMULATION</span>
     </div>
   </header>
 
@@ -1269,7 +1272,7 @@
         </div>
       </section>
 
-      <aside class="side-column" aria-label="Capacity information">
+      <aside class="side-column" aria-label="Capacity and lift information">
         <section class="panel" aria-labelledby="capacity-title">
           <div class="panel-head">
             <div>
@@ -1344,6 +1347,30 @@
           <p class="chart-note">Each load is paired with a reachable target within the safe chart-radius range.</p>
         </section>
 
+        <section class="panel" aria-labelledby="history-title">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title" id="history-title">Lift history</h2>
+              <p class="panel-subtitle">Current game · resets on Restart</p>
+            </div>
+          </div>
+          <div class="history-table-wrap">
+            <table class="chart-table history-table" aria-label="Current game lift history">
+              <thead>
+                <tr>
+                  <th scope="col">Load</th>
+                  <th scope="col">Radius</th>
+                  <th scope="col">Capacity %</th>
+                  <th scope="col">Outcome</th>
+                </tr>
+              </thead>
+              <tbody id="lift-history-body" aria-live="polite">
+                <tr><td class="history-empty" colspan="4">No lifts recorded this game.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         <div class="disclaimer" role="note">
           <strong>Educational simulation only</strong>
           This is not a real crane safety tool. Never use it for real-world operation, lift planning, or safety decisions.
@@ -1367,7 +1394,6 @@
       </button>
     </section>
 
-    <p class="footer-note">Stage 4 · Difficulty levels · Capacity rules stay the same · Lift history is not active yet</p>
   </main>
   <script>
     const LOAD_CHART = Object.freeze([
@@ -1439,6 +1465,7 @@
         sessionHint: document.getElementById("session-hint"),
         roundSummary: document.getElementById("round-summary"),
         difficultySelect: document.getElementById("difficulty-select"),
+        liftHistoryBody: document.getElementById("lift-history-body"),
         actionButton: document.getElementById("action-button"),
         startButton: document.getElementById("start-button"),
         restartButton: document.getElementById("restart-button"),
@@ -1464,6 +1491,7 @@
       let hookHeight = INITIAL_HEIGHT;
       let carriedLoad = null;
       let score = 0;
+      const liftHistory = [];
       let difficultyKey = elements.difficultySelect.value;
       let secondsRemaining = DIFFICULTIES[difficultyKey].seconds;
       let gameActive = false;
@@ -1487,6 +1515,47 @@
       function setStatus(message, kind) {
         elements.status.textContent = message;
         elements.status.dataset.kind = kind || "info";
+      }
+
+      function renderLiftHistory() {
+        elements.liftHistoryBody.replaceChildren();
+        if (liftHistory.length === 0) {
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+          cell.className = "history-empty";
+          cell.colSpan = 4;
+          cell.textContent = "No lifts recorded this game.";
+          row.append(cell);
+          elements.liftHistoryBody.append(row);
+          return;
+        }
+
+        for (const entry of liftHistory) {
+          const row = document.createElement("tr");
+          const values = [
+            `${entry.weight.toLocaleString()} lb`,
+            `${entry.radius} ft`,
+            `${entry.percentage.toFixed(2)}%`,
+            entry.outcome
+          ];
+          for (const value of values) {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.append(cell);
+          }
+          elements.liftHistoryBody.append(row);
+        }
+      }
+
+      function recordLift(load, operatingRadius, outcome) {
+        const capacity = evaluateLoadCapacity(load.weight, operatingRadius);
+        liftHistory.push({
+          weight: load.weight,
+          radius: operatingRadius,
+          percentage: capacity.percentage,
+          outcome
+        });
+        renderLiftHistory();
       }
 
       function updateCapacityDisplay() {
@@ -1583,6 +1652,9 @@
 
       function finishGame(message, tippedOver) {
         if (gameOver) return;
+        if (carriedLoad) {
+          recordLift(carriedLoad, radius, "Failed");
+        }
         gameActive = false;
         gameOver = true;
         if (timerInterval !== null) {
@@ -1692,6 +1764,7 @@
         }
 
         const deliveredLoad = carriedLoad;
+        recordLift(deliveredLoad, radius, "Successful");
         deliveredLoad.delivered = true;
         carriedLoad = null;
         score += 100;
@@ -1725,6 +1798,7 @@
         hookHeight = INITIAL_HEIGHT;
         carriedLoad = null;
         score = 0;
+        liftHistory.length = 0;
         secondsRemaining = DIFFICULTIES[difficultyKey].seconds;
         gameActive = false;
         gameOver = false;
@@ -1736,6 +1810,7 @@
         elements.overlay.hidden = true;
         elements.sessionState.textContent = "Ready to start";
         elements.sessionHint.textContent = `Start the ${DIFFICULTIES[difficultyKey].label} ${DIFFICULTIES[difficultyKey].seconds}-second lift round`;
+        renderLiftHistory();
         render();
         setStatus(`New ${DIFFICULTIES[difficultyKey].label} round ready. Press Start to begin.`, "info");
       }
