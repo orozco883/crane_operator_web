@@ -14,3 +14,8 @@
 - **Asked:** Finalize gameplay decisions using 5,000 lb, 8,000 lb, and 12,000 lb loads; proximity-based pickup and delivery with invalid-action messages; game-over at timeout or tip-over; restart; Easy, Medium, and Hard; and per-game lift history. Add a short overview and 4–6 build stages starting with a visual mockup, with tests after each stage. Keep the two extra features separate until the basic game passes validation. Do not write app code and update this log.
 - **Changed:** Finalized the gameplay rules and defaults, added the overview and five staged build/test milestones, and recorded this request. No app code was written.
 - **Worked:** Yes. The specification and prompt log were updated.
+
+## 2026-12-01
+- **Asked:** Read `spec.md` and build only Stage 1: a responsive visual mockup with a tower crane, construction site, loads, targets, capacity chart, timer, score, and control buttons. Use a professional construction theme and SVG or Canvas artwork. Do not implement gameplay or the two extra features; explain how to open and test the mockup; update this log.
+- **Changed:** Created `index.html` with an inline-SVG construction scene, responsive static interface, capacity chart, sample status, disclaimer, and visibly inactive controls. No gameplay or extra-feature logic was added.
+- **Worked:** Yes. Opened the page in a browser and checked the desktop and mobile layouts; at 390 px wide the page has no horizontal overflow.

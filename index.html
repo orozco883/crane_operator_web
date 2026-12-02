@@ -1,0 +1,1188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An educational crane capacity simulation for construction management students.">
+  <meta name="theme-color" content="#171a1d">
+  <title>Crane Operator | Lift Planning Simulator</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202428;
+      --muted: #737a80;
+      --line: #e2e5e7;
+      --panel: #ffffff;
+      --canvas: #f0f2f3;
+      --yellow: #f5bd24;
+      --yellow-dark: #d99a00;
+      --black: #171a1d;
+      --green: #2e7454;
+      --green-bg: #eaf4ee;
+      --shadow: 0 14px 35px rgba(30, 37, 42, .08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: #f5f6f7;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .topbar {
+      min-height: 72px;
+      padding: 0 clamp(18px, 4vw, 56px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      color: #f5f6f7;
+      background: var(--black);
+      border-bottom: 3px solid var(--yellow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      place-items: center;
+      color: var(--black);
+      background: var(--yellow);
+      border-radius: 9px;
+    }
+
+    .brand-mark svg {
+      width: 26px;
+      height: 26px;
+    }
+
+    .brand-name {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 760;
+      letter-spacing: .035em;
+    }
+
+    .brand-subtitle {
+      margin: 1px 0 0;
+      color: #aeb4b9;
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .stage-tag {
+      padding: 6px 10px;
+      color: #f8d76e;
+      border: 1px solid rgba(245, 189, 36, .35);
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .1em;
+      white-space: nowrap;
+    }
+
+    .student-tag {
+      color: #c4c9cd;
+      font-size: 12px;
+    }
+
+    .page {
+      width: min(1500px, 100%);
+      margin: 0 auto;
+      padding: 30px clamp(16px, 4vw, 56px) 36px;
+    }
+
+    .intro {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      margin: 0 0 7px;
+      color: #8b6500;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(25px, 3vw, 34px);
+      letter-spacing: -.045em;
+      line-height: 1.12;
+    }
+
+    .intro-copy {
+      max-width: 570px;
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .static-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      color: #68500d;
+      background: #fff5d5;
+      border: 1px solid #f1dfaa;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .static-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--yellow-dark);
+      border-radius: 50%;
+    }
+
+    .scorebar {
+      display: grid;
+      grid-template-columns: minmax(160px, 1fr) repeat(2, minmax(130px, 190px)) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(30, 37, 42, .035);
+    }
+
+    .round-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #50575d;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .round-icon {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+      place-items: center;
+      color: #5a4300;
+      background: #fff3cc;
+      border-radius: 8px;
+    }
+
+    .round-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .metric {
+      min-height: 44px;
+      padding-left: 15px;
+      border-left: 1px solid var(--line);
+    }
+
+    .metric-label {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .metric-value {
+      display: block;
+      margin-top: 1px;
+      font-size: 22px;
+      font-weight: 760;
+      letter-spacing: -.04em;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-unit {
+      margin-left: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 550;
+      letter-spacing: 0;
+    }
+
+    .bar-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .button {
+      min-height: 38px;
+      padding: 0 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .button-primary {
+      color: #28210e;
+      background: var(--yellow);
+      border-color: #e7ae13;
+    }
+
+    .button-secondary {
+      color: #3c4348;
+      background: #fff;
+      border-color: #dadddf;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .8;
+    }
+
+    .button svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .work-area {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      align-items: start;
+      gap: 16px;
+    }
+
+    .scene-card,
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .scene-card {
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .card-heading {
+      min-height: 57px;
+      padding: 12px 17px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .card-caption {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .scene-label {
+      padding: 5px 8px;
+      color: #626a70;
+      background: #f3f5f6;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 750;
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+
+    .scene-frame {
+      padding: 0;
+      background: #dbe5e8;
+    }
+
+    .scene-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1200 / 540;
+    }
+
+    .scene-legend {
+      min-height: 41px;
+      padding: 8px 17px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 19px;
+      color: #697177;
+      border-top: 1px solid var(--line);
+      font-size: 10px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-mark {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+      border-radius: 2px;
+    }
+
+    .legend-load {
+      background: #d7a01a;
+    }
+
+    .legend-target {
+      background: transparent;
+      border: 2px dashed #b48722;
+      border-radius: 50%;
+    }
+
+    .legend-crane {
+      background: #e5ad1e;
+    }
+
+    .side-column {
+      display: grid;
+      gap: 14px;
+    }
+
+    .panel {
+      padding: 17px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 760;
+    }
+
+    .panel-subtitle {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .safe-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 7px;
+      color: var(--green);
+      background: var(--green-bg);
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      white-space: nowrap;
+    }
+
+    .safe-badge svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    .load-summary {
+      padding: 12px;
+      margin-bottom: 14px;
+      background: #f7f8f8;
+      border: 1px solid #eceeef;
+      border-radius: 7px;
+    }
+
+    .summary-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+
+    .summary-caption {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .sample-tag {
+      padding: 3px 6px;
+      color: #646c72;
+      background: #e9ecee;
+      border-radius: 3px;
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .summary-values {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .summary-value-label {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .summary-value {
+      display: block;
+      margin-top: 2px;
+      font-size: 17px;
+      font-weight: 760;
+      letter-spacing: -.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .capacity-meter {
+      margin-top: 12px;
+    }
+
+    .meter-caption {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+      color: #62696f;
+      font-size: 10px;
+    }
+
+    .meter-track {
+      height: 7px;
+      overflow: hidden;
+      background: #e2e6e4;
+      border-radius: 999px;
+    }
+
+    .meter-fill {
+      width: 55.6%;
+      height: 100%;
+      background: #599273;
+      border-radius: inherit;
+    }
+
+    .chart-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-table th {
+      padding: 0 7px 8px;
+      color: #80878c;
+      font-size: 9px;
+      font-weight: 750;
+      letter-spacing: .08em;
+      text-align: left;
+      text-transform: uppercase;
+    }
+
+    .chart-table th:last-child,
+    .chart-table td:last-child {
+      text-align: right;
+    }
+
+    .chart-table td {
+      padding: 8px 7px;
+      border-top: 1px solid #eef0f1;
+    }
+
+    .chart-table tr.current-row td {
+      color: #30260b;
+      background: #fff5d9;
+      font-weight: 760;
+    }
+
+    .chart-table tr.current-row td:first-child {
+      border-radius: 4px 0 0 4px;
+    }
+
+    .chart-table tr.current-row td:last-child {
+      border-radius: 0 4px 4px 0;
+    }
+
+    .radius-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .current-dot {
+      width: 6px;
+      height: 6px;
+      background: #d49b08;
+      border-radius: 50%;
+    }
+
+    .chart-note {
+      margin: 10px 0 0;
+      color: #777f84;
+      font-size: 10px;
+      line-height: 1.45;
+    }
+
+    .disclaimer {
+      padding: 12px;
+      color: #59491d;
+      background: #fff7df;
+      border: 1px solid #f0dfad;
+      border-radius: 7px;
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .disclaimer strong {
+      display: block;
+      margin-bottom: 3px;
+      color: #4a3a0c;
+      font-size: 10px;
+      letter-spacing: .03em;
+      text-transform: uppercase;
+    }
+
+    .controls-card {
+      margin-top: 16px;
+      padding: 15px 18px;
+      display: grid;
+      grid-template-columns: minmax(160px, 1fr) auto minmax(215px, 1fr);
+      align-items: center;
+      gap: 20px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(30, 37, 42, .035);
+    }
+
+    .control-copy h2 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 760;
+    }
+
+    .control-copy p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .d-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 37px);
+      grid-template-rows: repeat(2, 34px);
+      align-items: center;
+      justify-items: center;
+      gap: 3px;
+    }
+
+    .direction-button {
+      width: 34px;
+      height: 31px;
+      display: grid;
+      place-items: center;
+      color: #444b50;
+      background: #f4f5f6;
+      border: 1px solid #dfe2e4;
+      border-radius: 5px;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .direction-button:disabled {
+      opacity: 1;
+      color: #545a5f;
+      background: #f4f5f6;
+    }
+
+    .direction-up {
+      grid-column: 2;
+    }
+
+    .direction-left {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .direction-down {
+      grid-column: 2;
+      grid-row: 2;
+    }
+
+    .direction-right {
+      grid-column: 3;
+      grid-row: 2;
+    }
+
+    .action-key {
+      justify-self: end;
+      min-width: 218px;
+      min-height: 42px;
+      color: #3b3219;
+      background: #fff4d2;
+      border: 1px solid #edd795;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    kbd {
+      padding: 2px 6px;
+      color: #31363a;
+      background: #fff;
+      border: 1px solid #d7dadd;
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .footer-note {
+      margin: 14px 2px 0;
+      color: #858c91;
+      font-size: 10px;
+      text-align: right;
+    }
+
+    @media (max-width: 1050px) {
+      .work-area {
+        grid-template-columns: minmax(0, 1fr) 285px;
+      }
+
+      .scorebar {
+        grid-template-columns: minmax(125px, 1fr) repeat(2, minmax(105px, 145px)) auto;
+      }
+
+      .controls-card {
+        grid-template-columns: minmax(140px, 1fr) auto minmax(190px, 1fr);
+        gap: 12px;
+      }
+    }
+
+    @media (max-width: 800px) {
+      .page {
+        padding-top: 23px;
+      }
+
+      .work-area {
+        grid-template-columns: 1fr;
+      }
+
+      .side-column {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+      }
+
+      .disclaimer {
+        grid-column: 1 / -1;
+      }
+
+      .scorebar {
+        grid-template-columns: minmax(130px, 1fr) repeat(2, minmax(100px, 135px)) auto;
+        gap: 8px;
+      }
+
+      .bar-actions {
+        flex-direction: column;
+      }
+
+      .bar-actions .button {
+        min-height: 32px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        min-height: 62px;
+        padding: 0 16px;
+      }
+
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+      }
+
+      .student-tag {
+        display: none;
+      }
+
+      .stage-tag {
+        padding: 5px 7px;
+        font-size: 9px;
+      }
+
+      .page {
+        padding: 21px 12px 26px;
+      }
+
+      .intro {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .static-pill {
+        font-size: 10px;
+      }
+
+      .scorebar {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px 8px;
+        padding: 12px;
+      }
+
+      .round-label {
+        grid-column: 1 / -1;
+      }
+
+      .metric {
+        padding-left: 10px;
+      }
+
+      .bar-actions {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        justify-content: stretch;
+      }
+
+      .bar-actions .button {
+        flex: 1;
+        min-height: 36px;
+      }
+
+      .card-heading {
+        min-height: 52px;
+        padding: 10px 12px;
+      }
+
+      .scene-label {
+        padding: 4px 6px;
+        font-size: 8px;
+      }
+
+      .scene-legend {
+        padding: 8px 12px;
+        gap: 8px 12px;
+        font-size: 9px;
+      }
+
+      .side-column {
+        grid-template-columns: 1fr;
+      }
+
+      .disclaimer {
+        grid-column: auto;
+      }
+
+      .controls-card {
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+        padding: 13px;
+      }
+
+      .control-copy {
+        grid-column: 1 / -1;
+      }
+
+      .d-pad {
+        justify-self: start;
+      }
+
+      .action-key {
+        min-width: 0;
+        width: 100%;
+        justify-self: stretch;
+        padding: 0 8px;
+      }
+
+      .footer-note {
+        text-align: left;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" aria-label="Crane Operator simulator">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M5 8h22M10 8v19M7 27h6M10 12l-3 4m3-4 3 4m-3 1 4 3m-4-3-3 3m3 1 4 3m-4-3-3 3M5 8l5-4 5 4m2 0 5-4 5 4M19 8v5h7v4m-2 0v3a2 2 0 1 1-4 0v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <div>
+        <p class="brand-name">CRANE OPERATOR</p>
+        <p class="brand-subtitle">Lift planning simulator</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="student-tag">Construction management learning lab</span>
+      <span class="stage-tag">STAGE 01 · VISUAL MOCKUP</span>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">Capacity awareness · Training simulation</p>
+        <h1 id="page-title">Plan the lift. Respect the radius.</h1>
+        <p class="intro-copy">A visual preview of the crane worksite, capacity chart, load stations, and operator controls.</p>
+      </div>
+      <span class="static-pill"><span class="static-dot" aria-hidden="true"></span>Static preview · controls inactive</span>
+    </section>
+
+    <section class="scorebar" aria-label="Game status preview">
+      <div class="round-label">
+        <span class="round-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 3.5 14.2 5l2.7-.1.8 2.5 2.3 1.4-.8 2.6.8 2.6-2.3 1.4-.8 2.5-2.7-.1-2.2 1.5-2.2-1.5-2.7.1-.8-2.5L4 14l.8-2.6L4 8.8l2.3-1.4.8-2.5 2.7.1L12 3.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>Lift session preview<br><span style="color:#858c91;font-size:10px;font-weight:500">Ready for operator</span></span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Time remaining</span>
+        <span class="metric-value">02:00</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Score</span>
+        <span class="metric-value">000<span class="metric-unit">pts</span></span>
+      </div>
+      <div class="bar-actions" aria-label="Game actions preview">
+        <button class="button button-primary" type="button" disabled>
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7 4 9 6-9 6V4Z" fill="currentColor"/></svg>
+          Start
+        </button>
+        <button class="button button-secondary" type="button" disabled>
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16 8a6 6 0 1 0 1 4M16 4v4h-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Restart
+        </button>
+      </div>
+    </section>
+
+    <div class="work-area">
+      <section class="scene-card" aria-labelledby="scene-title">
+        <div class="card-heading">
+          <div>
+            <h2 class="card-title" id="scene-title">Active lift zone</h2>
+            <p class="card-caption">Tower crane · material staging · marked delivery areas</p>
+          </div>
+          <span class="scene-label">SITE VIEW · STATIC</span>
+        </div>
+        <div class="scene-frame">
+          <svg class="scene-svg" viewBox="0 0 1200 540" role="img" aria-labelledby="site-title site-description" xmlns="http://www.w3.org/2000/svg">
+            <title id="site-title">Tower crane at a construction site with three loads and delivery targets</title>
+            <desc id="site-description">A yellow tower crane stands over a construction site. A 5,000-pound load hangs from its hook, with 8,000-pound and 12,000-pound loads staged nearby. Three marked delivery targets are visible on the ground.</desc>
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#dce8eb"/>
+                <stop offset="1" stop-color="#f0eee5"/>
+              </linearGradient>
+              <linearGradient id="site-ground" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#b8aa8d"/>
+                <stop offset="1" stop-color="#988a72"/>
+              </linearGradient>
+              <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+                <path d="M36 0H0V36" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1"/>
+              </pattern>
+              <pattern id="hazard-stripe" width="14" height="14" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+                <rect width="7" height="14" fill="#171a1d"/>
+                <rect x="7" width="7" height="14" fill="#f2bc27"/>
+              </pattern>
+              <filter id="soft-shadow" x="-30%" y="-30%" width="160%" height="180%">
+                <feGaussianBlur stdDeviation="7"/>
+              </filter>
+            </defs>
+
+            <rect width="1200" height="540" fill="url(#sky)"/>
+            <circle cx="1040" cy="82" r="37" fill="#f5d276" opacity=".58"/>
+            <path d="M0 278 82 245l65 25 86-52 90 40 77-25 91 47v98H0Z" fill="#c6d4d3" opacity=".62"/>
+            <path d="M0 324h86v-81h37v81h38v-112h62v112h28v-64h47v64h54v-101h72v101h52v-72h47v72h43v-128h70v128h42v-87h57v87h39v-59h55v59h48v-112h70v112h46v-80h57v80h58v-122h76v122h45v-72h57v72h31v82H0Z" fill="#aab9ba" opacity=".55"/>
+            <g opacity=".34" fill="#f4f5f2">
+              <path d="M108 243h18v28h-18zm38 0h18v28h-18zm106-6h17v24h-17zm63-13h20v24h-20zm45 16h18v25h-18zm120-6h18v24h-18zm50 10h18v24h-18zm85-19h18v27h-18zm58 17h18v23h-18zm68-5h18v25h-18zm96-3h18v26h-18zm93 13h18v23h-18zm63-9h18v24h-18zm95 3h18v24h-18z"/>
+            </g>
+            <rect y="366" width="1200" height="174" fill="url(#site-ground)"/>
+            <rect y="366" width="1200" height="174" fill="url(#grid)" opacity=".55"/>
+            <path d="M0 384h1200" stroke="#7d725f" stroke-width="3"/>
+
+            <g opacity=".75">
+              <path d="M0 364h1200" stroke="#eee5d2" stroke-width="2" stroke-dasharray="14 12"/>
+              <path d="M45 450h1110" stroke="#8a7b61" stroke-width="2" stroke-dasharray="22 17"/>
+              <path d="m36 467 24-12m47 12 24-12m47 12 24-12m47 12 24-12m47 12 24-12m47 12 24-12m47 12 24-12m47 12 24-12m47 12 24-12m47 12 24-12m47 12 24-12m47 12 24-12m47 12 24-12m47 12 24-12m47 12 24-12" stroke="#c7b99d" stroke-width="2"/>
+            </g>
+
+            <!-- Construction frame in the distance -->
+            <g fill="none" stroke="#66777a" stroke-width="4" opacity=".45">
+              <path d="M90 367V257h208v110M90 292h208M90 330h208M125 257v110m48-110v110m48-110v110m48-110v110"/>
+              <path d="m90 292 53 38m0-38-53 38m53 0 52 38m0-38-52 38m52-38 53 38m0-38-53 38m53-76 53 38m0-38-53 38"/>
+            </g>
+            <rect x="80" y="367" width="230" height="9" fill="#747f7e" opacity=".62"/>
+
+            <!-- Crane ground shadow and base -->
+            <ellipse cx="551" cy="434" rx="131" ry="17" fill="#453e32" opacity=".21" filter="url(#soft-shadow)"/>
+            <rect x="478" y="420" width="146" height="24" rx="3" fill="#343a3d"/>
+            <rect x="491" y="412" width="120" height="13" fill="#edb51d"/>
+            <path d="M503 420v20m24-20v20m24-20v20m24-20v20m24-20v20m24-20v20" stroke="#202428" stroke-width="5"/>
+            <path d="M483 442h135" stroke="#202428" stroke-width="5" stroke-linecap="round"/>
+
+            <!-- Tower mast lattice -->
+            <g fill="none" stroke="#d99f13" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M514 166 526 415M584 166 610 415" stroke-width="11"/>
+              <path d="M516 190h72m3 37h-70m4 37h74m4 37h-72m4 37h77m4 37h-73m4 35h77" stroke-width="8"/>
+              <path d="m516 190 75 37m-73 0 73-37m-67 74 75 37m-73 0 73-37m-66 74 79 37m-77 0 77-37m-70 74 82 35m-80 0 80-35" stroke-width="5"/>
+            </g>
+            <path d="M508 165h84v16h-84z" fill="#292d30"/>
+            <path d="M517 149h65v21h-65z" fill="#e8b01d" stroke="#9f7612" stroke-width="2"/>
+            <path d="M525 152h21v12h-21zm27 0h21v12h-21z" fill="#42575c"/>
+            <path d="M521 145h58l-9-13h-40z" fill="#242a2d"/>
+            <path d="M540 132v-20h19v20" fill="#d8a31c" stroke="#8e6d17" stroke-width="2"/>
+
+            <!-- Counter jib and ballast -->
+            <path d="M528 117 287 117 287 135 528 135Z" fill="#f0b91e" stroke="#8e6d17" stroke-width="2"/>
+            <path d="M291 117 327 135m-3-18 37 18m-3-18 38 18m-4-18 38 18m-4-18 38 18m-4-18 37 18m-4-18 36 18m-5-18 35 18" stroke="#8c6b16" stroke-width="2"/>
+            <path d="M303 112v-14h44v14m8 0V94h44v18m8 0V98h43v14m8 0V95h42v17" fill="#50575a" stroke="#363c3f" stroke-width="2"/>
+            <path d="M300 96h47m8-3h44m8 3h43m8-4h42" stroke="#24282a" stroke-width="4"/>
+            <path d="M300 135h226" stroke="#f8d777" stroke-width="2" opacity=".8"/>
+            <path d="M470 98v19m20-19v19" stroke="#73706a" stroke-width="3"/>
+
+            <!-- Main jib -->
+            <path d="M579 117 1094 117 1094 134 579 134Z" fill="#f1b91f" stroke="#8e6d17" stroke-width="2"/>
+            <path d="M590 117 625 134m2-17 35 17m2-17 35 17m2-17 35 17m2-17 35 17m2-17 35 17m2-17 35 17m2-17 35 17m2-17 35 17m2-17 35 17m2-17 35 17m2-17 35 17m2-17 35 17m2-17 35 17m2-17 35 17" stroke="#8c6b16" stroke-width="2"/>
+            <path d="M593 113 672 67h292l127 46" fill="none" stroke="#252a2d" stroke-width="4"/>
+            <path d="M672 67h292" stroke="#252a2d" stroke-width="5"/>
+            <path d="M667 68v46m300-46v46" stroke="#252a2d" stroke-width="3"/>
+            <path d="M679 69v35m28-35v35m28-35v35m28-35v35m28-35v35m28-35v35m28-35v35m28-35v35m28-35v35m28-35v35m28-35v35" stroke="#62615a" stroke-width="1.5"/>
+            <path d="M966 68h9m0 0 125 45" stroke="#292d30" stroke-width="3"/>
+            <path d="M1092 113h12" stroke="#202428" stroke-width="7"/>
+            <path d="M585 134h507" stroke="#fff0bc" stroke-width="2" opacity=".8"/>
+
+            <!-- Trolley and suspended 5,000 lb load -->
+            <g>
+              <rect x="782" y="107" width="50" height="36" rx="4" fill="#343a3d" stroke="#171a1d" stroke-width="2"/>
+              <circle cx="792" cy="112" r="5" fill="#1d2224"/>
+              <circle cx="822" cy="112" r="5" fill="#1d2224"/>
+              <path d="M807 143v153" stroke="#343a3d" stroke-width="3"/>
+              <path d="M801 296h12l-2 14h-8z" fill="#282d30"/>
+              <path d="M807 309c-1 9-17 8-17 16 0 7 11 8 16 2" fill="none" stroke="#282d30" stroke-width="4" stroke-linecap="round"/>
+              <path d="M788 319 773 331m48-12 15 12" stroke="#343a3d" stroke-width="2"/>
+              <path d="M772 330h66v49h-66z" fill="#d9a51e" stroke="#6c571e" stroke-width="2"/>
+              <path d="M772 342h66m-66 12h66m-48-24v49m30-49v49" stroke="#725a1a" stroke-width="2"/>
+              <path d="M781 330v-7h48v7" fill="#343a3d"/>
+              <rect x="783" y="344" width="44" height="19" rx="3" fill="#fff7df"/>
+              <text x="805" y="357" text-anchor="middle" fill="#2c2b25" font-size="10" font-weight="800" font-family="system-ui, sans-serif">5,000 lb</text>
+            </g>
+
+            <!-- Delivery target pads -->
+            <g font-family="system-ui, sans-serif" text-anchor="middle">
+              <ellipse cx="141" cy="418" rx="46" ry="11" fill="#5b5140" opacity=".18"/>
+              <ellipse cx="141" cy="412" rx="42" ry="12" fill="#f5e8be" fill-opacity=".72" stroke="#886b26" stroke-width="2" stroke-dasharray="7 5"/>
+              <path d="M141 399v26m-13-13h26" stroke="#886b26" stroke-width="2"/>
+              <rect x="103" y="378" width="76" height="18" rx="4" fill="#252a2d"/>
+              <text x="141" y="390.5" fill="#fff" font-size="9" font-weight="750">TARGET A</text>
+
+              <ellipse cx="287" cy="418" rx="46" ry="11" fill="#5b5140" opacity=".18"/>
+              <ellipse cx="287" cy="412" rx="42" ry="12" fill="#f5e8be" fill-opacity=".72" stroke="#886b26" stroke-width="2" stroke-dasharray="7 5"/>
+              <path d="M287 399v26m-13-13h26" stroke="#886b26" stroke-width="2"/>
+              <rect x="249" y="378" width="76" height="18" rx="4" fill="#252a2d"/>
+              <text x="287" y="390.5" fill="#fff" font-size="9" font-weight="750">TARGET B</text>
+
+              <ellipse cx="432" cy="418" rx="46" ry="11" fill="#5b5140" opacity=".18"/>
+              <ellipse cx="432" cy="412" rx="42" ry="12" fill="#f5e8be" fill-opacity=".72" stroke="#886b26" stroke-width="2" stroke-dasharray="7 5"/>
+              <path d="M432 399v26m-13-13h26" stroke="#886b26" stroke-width="2"/>
+              <rect x="394" y="378" width="76" height="18" rx="4" fill="#252a2d"/>
+              <text x="432" y="390.5" fill="#fff" font-size="9" font-weight="750">TARGET C</text>
+            </g>
+
+            <!-- Staged loads -->
+            <g font-family="system-ui, sans-serif" text-anchor="middle">
+              <path d="M887 419h86v9h-86z" fill="#44494b"/>
+              <path d="M893 393h74v26h-74z" fill="#747a7c" stroke="#41474a" stroke-width="2"/>
+              <path d="M893 402h74m-50-9v26m27-26v26" stroke="#43494c" stroke-width="2"/>
+              <rect x="904" y="397" width="52" height="15" rx="3" fill="#f4f5f3"/>
+              <text x="930" y="408" fill="#303538" font-size="8.5" font-weight="800">8,000 lb</text>
+              <text x="930" y="441" fill="#454138" font-size="9" font-weight="700">LOAD 02</text>
+
+              <path d="M1013 419h93v9h-93z" fill="#44494b"/>
+              <path d="M1018 384h83v35h-83z" fill="#b57f12" stroke="#795610" stroke-width="2"/>
+              <path d="M1018 396h83m-56-12v35m30-35v35" stroke="#765611" stroke-width="2"/>
+              <rect x="1032" y="394" width="56" height="16" rx="3" fill="#fff4d2"/>
+              <text x="1060" y="405" fill="#303538" font-size="8.5" font-weight="800">12,000 lb</text>
+              <text x="1060" y="441" fill="#454138" font-size="9" font-weight="700">LOAD 03</text>
+            </g>
+
+            <g transform="translate(30 28)">
+              <rect width="152" height="30" rx="5" fill="#252a2d" fill-opacity=".92"/>
+              <circle cx="15" cy="15" r="4" fill="#f4bd27"/>
+              <text x="27" y="19" fill="#f4f4f1" font-size="10" font-weight="700" font-family="system-ui, sans-serif" letter-spacing=".06em">ACTIVE LIFT AREA</text>
+            </g>
+          </svg>
+        </div>
+        <div class="scene-legend" aria-label="Scene legend">
+          <span class="legend-item"><span class="legend-mark legend-crane" aria-hidden="true"></span>Tower crane</span>
+          <span class="legend-item"><span class="legend-mark legend-load" aria-hidden="true"></span>Load / material pallet</span>
+          <span class="legend-item"><span class="legend-mark legend-target" aria-hidden="true"></span>Marked delivery target</span>
+          <span class="legend-item">Hook load shown for preview only</span>
+        </div>
+      </section>
+
+      <aside class="side-column" aria-label="Capacity information">
+        <section class="panel" aria-labelledby="capacity-title">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title" id="capacity-title">Lift capacity</h2>
+              <p class="panel-subtitle">Example load chart · static values</p>
+            </div>
+            <span class="safe-badge">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.8 13 3.7v3.8c0 3-2.1 5.3-5 6.7-2.9-1.4-5-3.7-5-6.7V3.7l5-1.9Z" stroke="currentColor" stroke-width="1.5"/><path d="m5.5 7.8 1.6 1.6 3.5-3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              WITHIN CAPACITY
+            </span>
+          </div>
+
+          <div class="load-summary">
+            <div class="summary-top">
+              <span class="summary-caption">Sample operating state</span>
+              <span class="sample-tag">PREVIEW</span>
+            </div>
+            <div class="summary-values">
+              <div>
+                <span class="summary-value-label">Operating radius</span>
+                <span class="summary-value">100 <span class="metric-unit">ft</span></span>
+              </div>
+              <div>
+                <span class="summary-value-label">Current load</span>
+                <span class="summary-value">5,000 <span class="metric-unit">lb</span></span>
+              </div>
+            </div>
+            <div class="capacity-meter" aria-label="Static preview uses 55.6 percent of 9,000 pound capacity">
+              <div class="meter-caption"><span>Capacity used</span><strong>55.6% · 9,000 lb limit</strong></div>
+              <div class="meter-track" aria-hidden="true"><div class="meter-fill"></div></div>
+            </div>
+          </div>
+
+          <table class="chart-table">
+            <thead>
+              <tr><th scope="col">Radius</th><th scope="col">Rated capacity</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>50 ft</td><td>20,000 lb</td></tr>
+              <tr><td>75 ft</td><td>13,000 lb</td></tr>
+              <tr class="current-row"><td><span class="radius-pill"><span class="current-dot" aria-hidden="true"></span>100 ft · sample</span></td><td>9,000 lb</td></tr>
+              <tr><td>125 ft</td><td>7,000 lb</td></tr>
+              <tr><td>150 ft</td><td>5,500 lb</td></tr>
+            </tbody>
+          </table>
+          <p class="chart-note">Between listed radii, use the capacity at the next larger chart radius.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="loads-title">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title" id="loads-title">Lift plan snapshot</h2>
+              <p class="panel-subtitle">Three material loads · sample scene</p>
+            </div>
+          </div>
+          <table class="chart-table">
+            <thead>
+              <tr><th scope="col">Load</th><th scope="col">Weight</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>01 · Suspended</td><td>5,000 lb</td></tr>
+              <tr><td>02 · Staged</td><td>8,000 lb</td></tr>
+              <tr><td>03 · Staged</td><td>12,000 lb</td></tr>
+            </tbody>
+          </table>
+          <p class="chart-note">Three marked target areas are shown in the site view.</p>
+        </section>
+
+        <div class="disclaimer" role="note">
+          <strong>Educational simulation only</strong>
+          This visual mockup is not a real crane safety tool. Never use it for real-world crane operation, lift planning, or safety decisions.
+        </div>
+      </aside>
+    </div>
+
+    <section class="controls-card" aria-labelledby="controls-title">
+      <div class="control-copy">
+        <h2 id="controls-title">Operator controls</h2>
+        <p>Preview of keyboard and mobile controls · inactive in this mockup</p>
+      </div>
+      <div class="d-pad" role="group" aria-label="Directional control button preview">
+        <button class="direction-button direction-up" type="button" disabled aria-label="Raise hook, up arrow">↑</button>
+        <button class="direction-button direction-left" type="button" disabled aria-label="Move trolley left, left arrow">←</button>
+        <button class="direction-button direction-down" type="button" disabled aria-label="Lower hook, down arrow">↓</button>
+        <button class="direction-button direction-right" type="button" disabled aria-label="Move trolley right, right arrow">→</button>
+      </div>
+      <button class="action-key" type="button" disabled aria-label="Pick up or release load with spacebar">
+        Pick up / Release&nbsp; <kbd>SPACE</kbd>
+      </button>
+    </section>
+
+    <p class="footer-note">Stage 1 mockup · Static sample values · No gameplay or extra features implemented</p>
+  </main>
+</body>
+</html>
