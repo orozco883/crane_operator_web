@@ -1,0 +1,16 @@
+# Prompt Log
+
+## 2026-12-01
+- **Asked:** Read `AGENTS.md` and `spec.md`, review the Crane Operator web app draft for missing information and questions to answer before building, do not write app code, and record the request here.
+- **Changed:** Created this prompt log entry. No app code was written.
+- **Worked:** Yes. Reviewed the project guidance and draft specification; provided the review and pre-build questions.
+
+## 2026-12-01
+- **Asked:** Update `spec.md` with the construction management student audience, single-file browser/GitHub Pages implementation, controls, mobile support, timer, scoring, conservative load chart behavior, validation cases, difficulty levels, lift history, and educational disclaimer. Identify remaining questions, do not write app code, and update this log.
+- **Changed:** Updated `spec.md` with the requested decisions and remaining pre-build questions. No app code was written.
+- **Worked:** Yes. The updated specification and this request log entry are in place.
+
+## 2026-12-01
+- **Asked:** Finalize gameplay decisions using 5,000 lb, 8,000 lb, and 12,000 lb loads; proximity-based pickup and delivery with invalid-action messages; game-over at timeout or tip-over; restart; Easy, Medium, and Hard; and per-game lift history. Add a short overview and 4–6 build stages starting with a visual mockup, with tests after each stage. Keep the two extra features separate until the basic game passes validation. Do not write app code and update this log.
+- **Changed:** Finalized the gameplay rules and defaults, added the overview and five staged build/test milestones, and recorded this request. No app code was written.
+- **Worked:** Yes. The specification and prompt log were updated.
