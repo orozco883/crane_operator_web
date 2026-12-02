@@ -342,8 +342,54 @@
     }
 
     .scene-frame {
+      position: relative;
       padding: 0;
       background: #dbe5e8;
+    }
+
+    .game-over-overlay {
+      position: absolute;
+      inset: 12px;
+      display: grid;
+      place-content: center;
+      padding: 18px;
+      color: #fff;
+      background: rgba(23, 26, 29, .84);
+      border: 2px solid #f5bd24;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .game-over-overlay[hidden] {
+      display: none;
+    }
+
+    .game-over-overlay strong {
+      display: block;
+      color: #ffd552;
+      font-size: clamp(18px, 3vw, 28px);
+      letter-spacing: .07em;
+    }
+
+    .game-over-overlay span {
+      margin-top: 5px;
+      color: #f0f2f3;
+      font-size: 13px;
+    }
+
+    #crane-animation {
+      transform-box: view-box;
+      transform-origin: 350px 440px;
+    }
+
+    .game-is-tipped #crane-animation {
+      animation: crane-tip-over 1.15s cubic-bezier(.45, .05, .75, .35) forwards;
+    }
+
+    @keyframes crane-tip-over {
+      0% { transform: rotate(0deg); }
+      22% { transform: rotate(-4deg); }
+      100% { transform: rotate(76deg); }
     }
 
     .scene-svg {
@@ -433,6 +479,21 @@
       font-weight: 800;
       letter-spacing: .06em;
       white-space: nowrap;
+    }
+
+    .safe-badge[data-state="no-load"] {
+      color: #596168;
+      background: #edf0f2;
+    }
+
+    .safe-badge[data-state="warning"] {
+      color: #765800;
+      background: #fff1c8;
+    }
+
+    .safe-badge[data-state="overload"] {
+      color: #842d20;
+      background: #ffe4df;
     }
 
     .safe-badge svg {
@@ -538,10 +599,19 @@
     }
 
     .meter-fill {
-      width: 55.6%;
+      width: 0;
       height: 100%;
       background: #599273;
       border-radius: inherit;
+      transition: width .18s ease, background-color .18s ease;
+    }
+
+    .meter-fill[data-state="warning"] {
+      background: #dfa900;
+    }
+
+    .meter-fill[data-state="overload"] {
+      background: #c94835;
     }
 
     .chart-table {
@@ -896,6 +966,14 @@
       *::after {
         scroll-behavior: auto !important;
       }
+
+      .game-is-tipped #crane-animation {
+        animation-duration: 1ms;
+      }
+
+      .meter-fill {
+        transition: none;
+      }
     }
   </style>
 </head>
@@ -914,7 +992,7 @@
     </div>
     <div class="topbar-right">
       <span class="student-tag">Construction management learning lab</span>
-      <span class="stage-tag">STAGE 02 · BASIC CONTROLS</span>
+      <span class="stage-tag">STAGE 03 · CORE GAME</span>
     </div>
   </header>
 
@@ -923,9 +1001,9 @@
       <div>
         <p class="eyebrow">Capacity awareness · Training simulation</p>
         <h1 id="page-title">Plan the lift. Respect the radius.</h1>
-        <p class="intro-copy">Move the crane, handle staged loads, and deliver each one to its marked target. Live capacity checks arrive in Stage 3.</p>
+        <p class="intro-copy">Move the crane, monitor load capacity, and deliver each staged load to its marked target.</p>
       </div>
-      <span class="static-pill"><span class="static-dot" aria-hidden="true"></span>Core controls active</span>
+      <span class="static-pill"><span class="static-dot" aria-hidden="true"></span>120-second lift round</span>
     </section>
 
     <section class="scorebar" aria-label="Game status preview">
@@ -936,24 +1014,24 @@
             <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </span>
-        <span><span id="session-state">Controls active</span><br><span style="color:#858c91;font-size:10px;font-weight:500">Move the hook to begin</span></span>
+        <span><span id="session-state">Ready to start</span><br><span id="session-hint" style="color:#858c91;font-size:10px;font-weight:500">Start the 120-second lift round</span></span>
       </div>
       <div class="metric">
-        <span class="metric-label">Timer · Stage 3</span>
-        <span class="metric-value">02:00</span>
+        <span class="metric-label">Time remaining</span>
+        <span class="metric-value" id="timer-value">02:00</span>
       </div>
       <div class="metric">
         <span class="metric-label">Score</span>
         <span class="metric-value"><span id="score-value">000</span><span class="metric-unit">pts</span></span>
       </div>
-      <div class="bar-actions" aria-label="Game actions reserved for Stage 3">
-        <button class="button button-primary" type="button" disabled title="Round start and timer are added in Stage 3">
+      <div class="bar-actions" aria-label="Game actions">
+        <button class="button button-primary" id="start-button" type="button">
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7 4 9 6-9 6V4Z" fill="currentColor"/></svg>
-          Start · Stage 3
+          Start
         </button>
-        <button class="button button-secondary" type="button" disabled title="Restart is added in Stage 3">
+        <button class="button button-secondary" id="restart-button" type="button">
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16 8a6 6 0 1 0 1 4M16 4v4h-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Restart · Stage 3
+          Restart
         </button>
       </div>
     </section>
@@ -1017,6 +1095,7 @@
             <rect x="80" y="367" width="230" height="9" fill="#747f7e" opacity=".62"/>
 
             <!-- Crane ground shadow and base -->
+            <g id="crane-animation">
             <g transform="translate(-200 0)">
             <ellipse cx="551" cy="434" rx="131" ry="17" fill="#453e32" opacity=".21" filter="url(#soft-shadow)"/>
             <rect x="478" y="420" width="146" height="24" rx="3" fill="#343a3d"/>
@@ -1081,6 +1160,7 @@
               <rect x="-17" y="17" width="34" height="12" rx="2" fill="#fff7df"/>
               <text id="carried-load-label" x="0" y="26" text-anchor="middle" fill="#2c2b25" font-size="7.5" font-weight="800" font-family="system-ui, sans-serif">5k</text>
             </g>
+            </g>
 
             <!-- Delivery target pads -->
             <g font-family="system-ui, sans-serif" text-anchor="middle">
@@ -1138,6 +1218,12 @@
               <text x="27" y="19" fill="#f4f4f1" font-size="10" font-weight="700" font-family="system-ui, sans-serif" letter-spacing=".06em">ACTIVE LIFT AREA</text>
             </g>
           </svg>
+          <div class="game-over-overlay" id="game-over-overlay" role="alert" hidden>
+            <div>
+              <strong id="game-over-title">GAME OVER</strong>
+              <span id="game-over-message"></span>
+            </div>
+          </div>
         </div>
         <div class="scene-legend" aria-label="Scene legend">
           <span class="legend-item"><span class="legend-mark legend-crane" aria-hidden="true"></span>Tower crane</span>
@@ -1151,43 +1237,55 @@
         <section class="panel" aria-labelledby="capacity-title">
           <div class="panel-head">
             <div>
-              <h2 class="panel-title" id="capacity-title">Capacity reference</h2>
-                  <p class="panel-subtitle">Example load chart · Stage 3 adds live checks</p>
+              <h2 class="panel-title" id="capacity-title">Live lift capacity</h2>
+              <p class="panel-subtitle">Conservative example load chart</p>
             </div>
-            <span class="sample-tag">CHART REFERENCE</span>
+            <span class="safe-badge" id="capacity-badge" data-state="no-load">NO LOAD</span>
           </div>
 
           <div class="load-summary">
             <div class="summary-top">
-                  <span class="summary-caption">Live operator readout</span>
-                  <span class="sample-tag">STAGE 02</span>
+              <span class="summary-caption">Live operator readout</span>
+              <span class="sample-tag">LIVE</span>
             </div>
             <div class="summary-values">
               <div>
                 <span class="summary-value-label">Operating radius</span>
-                    <span class="summary-value"><span id="radius-value">50</span> <span class="metric-unit">ft</span></span>
+                <span class="summary-value"><span id="radius-value">50</span> <span class="metric-unit">ft</span></span>
               </div>
               <div>
                 <span class="summary-value-label">Current load</span>
-                    <span class="summary-value" id="current-load-value">None</span>
+                <span class="summary-value" id="current-load-value">None</span>
+              </div>
+              <div>
+                <span class="summary-value-label">Allowed capacity</span>
+                <span class="summary-value" id="capacity-value">20,000 <span class="metric-unit">lb</span></span>
+              </div>
+              <div>
+                <span class="summary-value-label">Load percentage</span>
+                <span class="summary-value" id="capacity-percent">—</span>
               </div>
             </div>
+            <div class="capacity-meter">
+              <div class="meter-caption"><span>Capacity used</span><strong id="capacity-caption">Pick up a load to see utilization</strong></div>
+              <div class="meter-track" aria-hidden="true"><div class="meter-fill" id="meter-fill" data-state="no-load"></div></div>
+            </div>
           </div>
-              <p class="status-message" id="status-message" role="status" aria-live="polite" data-kind="info">Lower the hook to ground level, then press Space near a load to pick it up.</p>
+          <p class="status-message" id="status-message" role="status" aria-live="polite" data-kind="info">Press Start to begin the 120-second round.</p>
 
           <table class="chart-table">
             <thead>
               <tr><th scope="col">Radius</th><th scope="col">Rated capacity</th></tr>
             </thead>
             <tbody>
-              <tr><td>50 ft</td><td>20,000 lb</td></tr>
-              <tr><td>75 ft</td><td>13,000 lb</td></tr>
-              <tr><td>100 ft</td><td>9,000 lb</td></tr>
-              <tr><td>125 ft</td><td>7,000 lb</td></tr>
-              <tr><td>150 ft</td><td>5,500 lb</td></tr>
+              <tr data-chart-radius="50"><td>50 ft</td><td>20,000 lb</td></tr>
+              <tr data-chart-radius="75"><td>75 ft</td><td>13,000 lb</td></tr>
+              <tr data-chart-radius="100"><td>100 ft</td><td>9,000 lb</td></tr>
+              <tr data-chart-radius="125"><td>125 ft</td><td>7,000 lb</td></tr>
+              <tr data-chart-radius="150"><td>150 ft</td><td>5,500 lb</td></tr>
             </tbody>
           </table>
-          <p class="chart-note">Between listed radii, use the next larger chart radius. Live capacity checks and overload response are Stage 3.</p>
+          <p class="chart-note">Between listed radii, capacity is taken from the next larger chart value.</p>
         </section>
 
         <section class="panel" aria-labelledby="loads-title">
@@ -1212,7 +1310,7 @@
 
         <div class="disclaimer" role="note">
           <strong>Educational simulation only</strong>
-          This is not a real crane safety tool. Stage 2 does not enforce capacity; never use it for real-world operation, lift planning, or safety decisions.
+          This is not a real crane safety tool. Never use it for real-world operation, lift planning, or safety decisions.
         </div>
       </aside>
     </div>
@@ -1233,9 +1331,32 @@
       </button>
     </section>
 
-    <p class="footer-note">Stage 2 · Core controls and load interaction · Timer, capacity checks, and extra features are not active yet</p>
+    <p class="footer-note">Stage 3 · Core game and capacity checks · Difficulty levels and lift history are not active yet</p>
   </main>
   <script>
+    const LOAD_CHART = Object.freeze([
+      { radius: 50, capacity: 20000 },
+      { radius: 75, capacity: 13000 },
+      { radius: 100, capacity: 9000 },
+      { radius: 125, capacity: 7000 },
+      { radius: 150, capacity: 5500 }
+    ]);
+
+    function getCapacityEntry(radius) {
+      return LOAD_CHART.find((point) => radius <= point.radius) || LOAD_CHART[LOAD_CHART.length - 1];
+    }
+
+    function evaluateLoadCapacity(weight, radius) {
+      const capacity = getCapacityEntry(radius).capacity;
+      const percentage = weight / capacity * 100;
+      return {
+        capacity,
+        percentage,
+        warning: percentage >= 90,
+        tipOver: percentage > 100
+      };
+    }
+
     (() => {
       const MIN_RADIUS = 50;
       const MAX_RADIUS = 150;
@@ -1248,6 +1369,7 @@
       const TROLLEY_Y = 0;
       const INITIAL_RADIUS = 50;
       const INITIAL_HEIGHT = 8;
+      const ROUND_SECONDS = 120;
       const REPEAT_INTERVAL_MS = 140;
 
       const loads = [
@@ -1262,14 +1384,29 @@
         hook: document.getElementById("crane-hook"),
         carriedLoad: document.getElementById("carried-load"),
         carriedLoadLabel: document.getElementById("carried-load-label"),
+        craneAnimation: document.getElementById("crane-animation"),
         radiusValue: document.getElementById("radius-value"),
         currentLoadValue: document.getElementById("current-load-value"),
+        capacityValue: document.getElementById("capacity-value"),
+        capacityPercent: document.getElementById("capacity-percent"),
+        capacityCaption: document.getElementById("capacity-caption"),
+        capacityBadge: document.getElementById("capacity-badge"),
+        meterFill: document.getElementById("meter-fill"),
         scoreValue: document.getElementById("score-value"),
+        timerValue: document.getElementById("timer-value"),
         status: document.getElementById("status-message"),
         sessionState: document.getElementById("session-state"),
-        actionButton: document.getElementById("action-button")
+        sessionHint: document.getElementById("session-hint"),
+        actionButton: document.getElementById("action-button"),
+        startButton: document.getElementById("start-button"),
+        restartButton: document.getElementById("restart-button"),
+        overlay: document.getElementById("game-over-overlay"),
+        overlayTitle: document.getElementById("game-over-title"),
+        overlayMessage: document.getElementById("game-over-message")
       };
 
+      const directionButtons = [...document.querySelectorAll("[data-direction]")];
+      const repeatTimers = new Set();
       const loadElements = new Map(
         loads.map((load) => [
           load.id,
@@ -1279,11 +1416,16 @@
           }
         ])
       );
+      const capacityRows = [...document.querySelectorAll("[data-chart-radius]")];
 
       let radius = INITIAL_RADIUS;
       let hookHeight = INITIAL_HEIGHT;
       let carriedLoad = null;
       let score = 0;
+      let secondsRemaining = ROUND_SECONDS;
+      let gameActive = false;
+      let gameOver = false;
+      let timerInterval = null;
 
       function sceneX(feet) {
         return SCENE_X_ORIGIN + (feet - MIN_RADIUS) * FEET_TO_PIXELS;
@@ -1293,14 +1435,60 @@
         return GROUND_HOOK_Y - hookHeight * HOOK_PIXELS_PER_FOOT;
       }
 
+      function formatTime(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+        return `${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`;
+      }
+
       function setStatus(message, kind) {
         elements.status.textContent = message;
         elements.status.dataset.kind = kind || "info";
       }
 
+      function updateCapacityDisplay() {
+        const entry = getCapacityEntry(radius);
+        const result = carriedLoad ? evaluateLoadCapacity(carriedLoad.weight, radius) : null;
+
+        elements.capacityValue.innerHTML = `${entry.capacity.toLocaleString()} <span class="metric-unit">lb</span>`;
+        for (const row of capacityRows) {
+          row.classList.toggle("current-row", Number(row.dataset.chartRadius) === entry.radius);
+        }
+
+        if (!result) {
+          elements.capacityBadge.textContent = "NO LOAD";
+          elements.capacityBadge.dataset.state = "no-load";
+          elements.capacityPercent.textContent = "—";
+          elements.capacityCaption.textContent = "Pick up a load to see utilization";
+          elements.meterFill.style.width = "0%";
+          elements.meterFill.dataset.state = "no-load";
+          return;
+        }
+
+        const percentageText = `${result.percentage.toFixed(2)}%`;
+        elements.capacityPercent.textContent = percentageText;
+        elements.capacityCaption.textContent = `${percentageText} of ${entry.capacity.toLocaleString()} lb`;
+        elements.meterFill.style.width = `${Math.min(result.percentage, 100)}%`;
+
+        if (result.tipOver) {
+          elements.capacityBadge.textContent = "OVER CAPACITY";
+          elements.capacityBadge.dataset.state = "overload";
+          elements.meterFill.dataset.state = "overload";
+        } else if (result.warning) {
+          elements.capacityBadge.textContent = "CAPACITY WARNING";
+          elements.capacityBadge.dataset.state = "warning";
+          elements.meterFill.dataset.state = "warning";
+        } else {
+          elements.capacityBadge.textContent = "WITHIN CAPACITY";
+          elements.capacityBadge.dataset.state = "safe";
+          elements.meterFill.dataset.state = "safe";
+        }
+      }
+
       function render() {
         const x = sceneX(radius);
         const y = hookY();
+        const capacityEntry = getCapacityEntry(radius);
 
         elements.trolley.setAttribute("transform", `translate(${x} ${TROLLEY_Y})`);
         elements.cable.setAttribute("x1", String(x));
@@ -1310,10 +1498,17 @@
         elements.radiusValue.textContent = String(radius);
         elements.currentLoadValue.textContent = carriedLoad ? `${carriedLoad.weight.toLocaleString()} lb` : "None";
         elements.scoreValue.textContent = String(score).padStart(3, "0");
+        elements.timerValue.textContent = formatTime(secondsRemaining);
         elements.actionButton.setAttribute(
           "aria-label",
           carriedLoad ? "Release carried load with spacebar" : "Pick up a nearby load with spacebar"
         );
+        elements.actionButton.disabled = !gameActive;
+        elements.startButton.disabled = gameActive || gameOver;
+        elements.restartButton.disabled = false;
+        for (const button of directionButtons) {
+          button.disabled = !gameActive;
+        }
 
         for (const load of loads) {
           const item = loadElements.get(load.id);
@@ -1337,9 +1532,52 @@
         } else {
           elements.carriedLoad.style.display = "none";
         }
+
+        updateCapacityDisplay();
+      }
+
+      function finishGame(message, tippedOver) {
+        if (gameOver) return;
+        gameActive = false;
+        gameOver = true;
+        if (timerInterval !== null) {
+          window.clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        stopAllRepeats();
+        elements.sessionState.textContent = "Game over";
+        elements.sessionHint.textContent = tippedOver ? "Crane tipped over" : "Time has expired";
+        elements.overlayTitle.textContent = tippedOver ? "CRANE TIP-OVER" : "TIME EXPIRED";
+        elements.overlayMessage.textContent = message;
+        elements.overlay.hidden = false;
+        document.body.classList.toggle("game-is-tipped", tippedOver);
+        render();
+        setStatus(message, "error");
+      }
+
+      function checkCarriedLoad() {
+        if (!carriedLoad) return false;
+
+        const result = evaluateLoadCapacity(carriedLoad.weight, radius);
+        if (result.tipOver) {
+          finishGame(
+            `Load is at ${result.percentage.toFixed(2)}% of the ${result.capacity.toLocaleString()} lb capacity. The round has ended.`,
+            true
+          );
+          return true;
+        }
+        if (result.warning) {
+          setStatus(
+            `Capacity warning: load uses ${result.percentage.toFixed(2)}% of the ${result.capacity.toLocaleString()} lb capacity.`,
+            "warning"
+          );
+        }
+        return false;
       }
 
       function move(direction) {
+        if (!gameActive) return;
+
         const previousRadius = radius;
         const previousHeight = hookHeight;
 
@@ -1349,6 +1587,9 @@
         if (direction === "down") hookHeight = Math.max(MIN_HEIGHT, hookHeight - 1);
 
         render();
+        if (carriedLoad && checkCarriedLoad()) return;
+        if (carriedLoad && evaluateLoadCapacity(carriedLoad.weight, radius).warning) return;
+
         if (radius !== previousRadius || hookHeight !== previousHeight) {
           setStatus(`Operating radius ${radius} ft · hook height ${hookHeight} ft.`, "info");
         } else if (radius === MIN_RADIUS || radius === MAX_RADIUS) {
@@ -1363,6 +1604,11 @@
       }
 
       function handleAction() {
+        if (!gameActive) {
+          setStatus(gameOver ? "Round over. Press Restart to play again." : "Press Start to begin the round.", "info");
+          return;
+        }
+
         if (!carriedLoad) {
           const nearbyLoads = loads
             .filter((load) => load.available && !load.delivered)
@@ -1382,7 +1628,10 @@
           carriedLoad = nearbyLoads[0].load;
           carriedLoad.available = false;
           render();
-          setStatus(`${carriedLoad.weight.toLocaleString()} lb load picked up. Move to Target ${carriedLoad.target} and lower the hook to deliver it.`, "success");
+          if (checkCarriedLoad()) return;
+          if (!evaluateLoadCapacity(carriedLoad.weight, radius).warning) {
+            setStatus(`${carriedLoad.weight.toLocaleString()} lb load picked up. Move to Target ${carriedLoad.target} and lower the hook to deliver it.`, "success");
+          }
           return;
         }
 
@@ -1404,6 +1653,54 @@
         setStatus(`${deliveredLoad.weight.toLocaleString()} lb load delivered to Target ${deliveredLoad.target}. +100 points.`, "success");
       }
 
+      function startGame() {
+        if (gameActive || gameOver) return;
+        gameActive = true;
+        elements.sessionState.textContent = "In progress";
+        elements.sessionHint.textContent = "Deliver each load before time runs out";
+        render();
+        setStatus("Round started. Deliver loads to their marked targets.", "info");
+        timerInterval = window.setInterval(() => {
+          secondsRemaining = Math.max(0, secondsRemaining - 1);
+          render();
+          if (secondsRemaining === 0) {
+            finishGame("Time expired. The round is over.", false);
+          }
+        }, 1000);
+      }
+
+      function restartGame() {
+        if (timerInterval !== null) {
+          window.clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        stopAllRepeats();
+        radius = INITIAL_RADIUS;
+        hookHeight = INITIAL_HEIGHT;
+        carriedLoad = null;
+        score = 0;
+        secondsRemaining = ROUND_SECONDS;
+        gameActive = false;
+        gameOver = false;
+        for (const load of loads) {
+          load.available = true;
+          load.delivered = false;
+        }
+        document.body.classList.remove("game-is-tipped");
+        elements.overlay.hidden = true;
+        elements.sessionState.textContent = "Ready to start";
+        elements.sessionHint.textContent = "Start the 120-second lift round";
+        render();
+        setStatus("New round ready. Press Start to begin.", "info");
+      }
+
+      function stopAllRepeats() {
+        for (const repeatTimer of repeatTimers) {
+          window.clearInterval(repeatTimer);
+        }
+        repeatTimers.clear();
+      }
+
       document.addEventListener("keydown", (event) => {
         const directions = {
           ArrowLeft: "left",
@@ -1422,24 +1719,29 @@
         }
       });
 
+      elements.startButton.addEventListener("click", startGame);
+      elements.restartButton.addEventListener("click", restartGame);
       elements.actionButton.addEventListener("click", handleAction);
 
-      document.querySelectorAll("[data-direction]").forEach((button) => {
+      directionButtons.forEach((button) => {
         let repeatTimer = null;
 
         function stopRepeating() {
           if (repeatTimer !== null) {
             window.clearInterval(repeatTimer);
+            repeatTimers.delete(repeatTimer);
             repeatTimer = null;
           }
         }
 
         button.addEventListener("pointerdown", (event) => {
           event.preventDefault();
+          if (!gameActive) return;
           if (button.setPointerCapture) button.setPointerCapture(event.pointerId);
           move(button.dataset.direction);
           stopRepeating();
           repeatTimer = window.setInterval(() => move(button.dataset.direction), REPEAT_INTERVAL_MS);
+          repeatTimers.add(repeatTimer);
         });
 
         button.addEventListener("pointerup", stopRepeating);
@@ -1450,6 +1752,8 @@
         });
       });
 
+      elements.sessionState.textContent = "Ready to start";
+      elements.sessionHint.textContent = "Start the 120-second lift round";
       render();
     })();
   </script>

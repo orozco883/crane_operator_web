@@ -24,3 +24,8 @@
 - **Asked:** Read `spec.md` and implement Stage 2 controls, pickup/delivery, and scoring while preserving the mockup, making all targets safely reachable, testing the functionality, and updating this log. The request also mentioned Stage 3 capacity, timer, tip-over, and restart behavior; scope was clarified and I was asked to proceed with Stage 2 only.
 - **Changed:** Made arrow keys, mobile directional controls, and the pickup/release action functional; added proximity validation, status messages, live radius/load display, delivery scoring, and load-state updates. Positioned all three pickup/target pairs within the safe chart-radius range. Did not add capacity enforcement, timer, tip-over, restart, difficulty levels, or lift history.
 - **Worked:** Yes. Browser tests verified invalid actions, delivery and +100 scoring for all three loads, mobile tap/hold movement, movement bounds, and no horizontal overflow at 390 px.
+
+## 2026-12-01
+- **Asked:** Read `spec.md` and implement Stage 3 capacity checks and warnings, tip-over animation, 120-second timer, game-over, Start and Restart. Run all validation cases, add actual results to `spec.md`, retest controls and deliveries, explain manual overload testing, and defer difficulty levels and lift history.
+- **Changed:** Added conservative live capacity calculations, threshold warnings, crane tip-over and game-over, timer, and Start/Restart behavior to `index.html`. Added actual-versus-expected validation results to `spec.md`. Did not implement difficulty levels or lift history.
+- **Worked:** Yes. All four calculation cases passed in the browser; integrated overload, warning, timer expiry, restart, keyboard deliveries, and mobile controls were also exercised.

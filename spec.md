@@ -75,6 +75,19 @@ Hand-calculated cases for the capacity calculation and safety thresholds:
 | 75 ft | 13,000 lb | 13,000 lb | 100% | Warning, no tip-over |
 | 76 ft | 10,000 lb | 9,000 lb | 111.11% | Tip-over |
 
+### Validation Results
+
+Executed the cases against the app's live capacity calculator in the browser. At 76 ft the warning threshold is also met; the more severe over-capacity/tip-over alert is displayed.
+
+| Radius | Load | Capacity expected / actual | Load percentage expected / actual | Warning expected / actual | Tip-over expected / actual | Result |
+|---:|---:|---:|---:|---|---|---|
+| 100 ft | 8,100 lb | 9,000 / 9,000 lb | 90% / 90.00% | Yes / Yes | No / No | Pass |
+| 74 ft | 11,700 lb | 13,000 / 13,000 lb | 90% / 90.00% | Yes / Yes | No / No | Pass |
+| 75 ft | 13,000 lb | 13,000 / 13,000 lb | 100% / 100.00% | Yes / Yes | No / No | Pass |
+| 76 ft | 10,000 lb | 9,000 / 9,000 lb | 111.11% / 111.11% | Yes / Yes, overload alert | Yes / Yes | Pass |
+
+Integration check: the playable 12,000 lb load displayed a warning at 74 ft (92.31%) and tipped the crane over at 76 ft (133.33%). The exact 10,000 lb validation weight is not one of the playable loads, so that row was tested directly with the same capacity calculator used by gameplay.
+
 ## Out of Scope
 - Real-world crane certification.
 - Advanced crane physics.
